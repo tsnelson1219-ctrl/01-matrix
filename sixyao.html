@@ -80,9 +80,16 @@ h1{font-size:25px;letter-spacing:5px;font-weight:500;color:var(--gold);margin:5p
 .coin-status{min-height:20px;color:var(--muted);font-size:11px;margin-top:8px;text-align:center}
 .settings{margin-top:13px;border:1px solid var(--line);border-radius:9px;overflow:hidden}
 .settings summary{padding:10px 12px;background:var(--gold-soft);color:var(--gold);font-size:12px;cursor:pointer}
-.settings-body{padding:12px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.settings-body{padding:12px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
 .setting-item{min-width:0}
+.setting-item:last-child{grid-column:1/-1}
 .setting-value{font-size:12px;color:var(--ink);padding:8px 9px;background:var(--bg);border-radius:7px;border:1px solid var(--line)}
+.setting-select{width:100%;font-size:12px;color:var(--ink);padding:8px 9px;background:var(--bg);border-radius:7px;border:1px solid var(--line)}
+.method-note{grid-column:1/-1;margin:0;font-size:11px;line-height:1.65;color:var(--muted)}
+.manual-guide{margin:0 0 13px;padding:12px 13px;border:1px solid var(--line);border-radius:9px;background:var(--bg);font-size:12px;color:var(--ink);line-height:1.8}
+.manual-guide strong{display:block;color:var(--gold);margin-bottom:5px}
+.manual-guide ol{margin:0;padding-left:20px}
+.manual-guide li+li{margin-top:3px}
 .result-section{scroll-margin-top:10px}
 .result-header{text-align:center;padding:6px 0 12px}
 .result-kicker{font-size:11px;color:var(--muted);letter-spacing:2px}
@@ -138,6 +145,7 @@ tbody tr.moving{background:var(--gold-soft)}
   .yao-list{grid-template-columns:1fr}
   .yao-input-row{grid-template-columns:88px minmax(0,1fr)}
   .settings-body{grid-template-columns:1fr}
+  .setting-item:last-child,.method-note{grid-column:auto}
   .result-pair{gap:7px}
   .hex-card{padding:10px 5px}
   .hex-card-name{font-size:18px}
@@ -168,33 +176,48 @@ tbody tr.moving{background:var(--gold-soft)}
     <div class="mode-row">
       <span class="label" style="margin:0">起卦方式</span>
       <div class="mode-switch" role="group" aria-label="起卦方式">
-        <button type="button" class="active" data-mode="manual">手動輸入</button>
-        <button type="button" data-mode="coin">電腦擲幣</button>
+        <button type="button" data-mode="manual">手動輸入</button>
+        <button type="button" class="active" data-mode="coin">電腦起卦</button>
       </div>
     </div>
-    <div id="manualPanel">
-      <div class="section-head"><div class="section-title">六爻輸入</div><div class="section-hint">由上而下輸入，第六爻在最上方</div></div>
+    <div id="manualPanel" hidden>
+      <div class="section-head"><div class="section-title">手動輸入六爻</div><div class="section-hint">依下方說明擲取實體銅錢</div></div>
+      <div class="manual-guide"><strong>實體銅錢起卦方法</strong><ol>
+        <li>準備三枚相同硬幣，先固定一面為「陽面」（記 3），另一面為「陰面」（記 2）。例如可把有面額文字的一面定為陽面，另一面定為陰面；整次起卦都使用同一約定。</li>
+        <li>三枚硬幣一起擲出，將三枚的點數相加：6＝老陰（動）、7＝少陽（靜）、8＝少陰（靜）、9＝老陽（動）。</li>
+        <li>每次擲完只記一爻，連續擲六次：第一次是初爻，第二次是二爻，依序到第六次上爻。</li>
+        <li>下方欄位由上往下排列，因此最上方填第六次（上爻），最下方填第一次（初爻）。</li>
+      </ol></div>
       <div class="yao-list" id="manualYaoList"></div>
       <div class="form-actions"><button type="button" class="secondary-btn" id="clearManual">清空</button><button type="button" class="primary-btn" id="buildManual">開始排盤</button></div>
       <div class="hint">6 老陰（動）・7 少陽（靜）・8 少陰（靜）・9 老陽（動）</div>
     </div>
 
-    <div id="coinPanel" hidden>
+    <div id="coinPanel">
       <div class="section-head"><div class="section-title">三錢起卦</div><div class="section-hint" id="coinCount">已完成 0 / 6 爻</div></div>
       <div class="coin-progress"><div class="coin-progress-fill" id="coinProgress"></div></div>
       <div class="coin-list" id="coinList"></div>
       <div class="coin-controls"><button type="button" class="secondary-btn" id="resetCoins">重新起卦</button><button type="button" class="primary-btn" id="throwCoins">擲出初爻</button></div>
       <div class="coin-status" id="coinStatus" aria-live="polite">按下擲幣後，系統會隨機產生三枚銅錢結果。</div>
       <div class="form-actions" id="coinBuildRow" hidden><button type="button" class="primary-btn" id="buildCoins">完成起卦並排盤</button></div>
-      <div class="hint">陽面記 3、陰面記 2；三枚相加得 6、7、8 或 9。每次由初爻開始，連續擲六次。</div>
+      <div class="hint">系統會替三枚虛擬銅錢產生隨機正反面，每按一次完成一爻；從初爻開始，依序擲滿六次。</div>
     </div>
 
     <details class="settings">
       <summary>進階設定與排盤口徑</summary>
       <div class="settings-body">
-        <div class="setting-item"><div class="label">納甲</div><div class="setting-value">京房易之納甲法</div></div>
-        <div class="setting-item"><div class="label">伏神</div><div class="setting-value">本宮首卦同位取伏（《卜筮正宗》通行法）</div></div>
-        <div class="setting-item"><div class="label">六親與變爻</div><div class="setting-value">以本卦卦宮五行定六親，變爻沿用</div></div>
+        <div class="setting-item"><label class="label" for="najiaMethod">納甲排法</label><select class="setting-select" id="najiaMethod">
+          <option value="jingfang">京房易之納甲法</option>
+          <option value="qian-wu">京房易之乾卦自午起</option>
+          <option value="cangshan">藏山雷學之藏山卜</option>
+          <option value="guali">卦理說真</option>
+        </select></div>
+        <div class="setting-item"><label class="label" for="fushenMethod">伏神排法</label><select class="setting-select" id="fushenMethod">
+          <option value="bushi">王洪緒之《卜筮正宗》</option>
+          <option value="jingfang">京房易卦</option>
+        </select></div>
+        <div class="setting-item"><div class="label">六親與變爻</div><div class="setting-value">六親以本卦卦宮五行為準；變爻沿用本卦卦宮</div></div>
+        <p class="method-note" id="methodNote">目前已實作「京房易之納甲法」；其他納甲門派先列入選單，待逐派核對原始排法後再啟用，避免套用錯誤算法。兩種伏神排法均可切換。</p>
       </div>
     </details>
   </section>
@@ -295,15 +318,16 @@ tbody tr.moving{background:var(--gold-soft)}
   function buildPalaceMap(){
     const map=new Map();
     Object.keys(NAJIA).forEach(palace=>{
-      let lines=DATA.trigrams[palace].lines.concat(DATA.trigrams[palace].lines);
-      for(let pos=0;pos<6;pos++){
-        if(pos>0) lines=flip(lines,pos-1);
-        map.set(keyOf(lines),{palace,element:PALACE_ELEMENTS[palace],position:PALACE_POSITION[pos],index:pos,shi:SHI_POSITION[pos],ying:(SHI_POSITION[pos]+3)%6});
-      }
-      lines=flip(lines,3); // 五世卦再變第四爻，成遊魂卦
-      map.set(keyOf(lines),{palace,element:PALACE_ELEMENTS[palace],position:PALACE_POSITION[6],index:6,shi:SHI_POSITION[6],ying:(SHI_POSITION[6]+3)%6});
-      lines=flip(flip(flip(lines,0),1),2); // 內卦三爻復原，成歸魂卦
-      map.set(keyOf(lines),{palace,element:PALACE_ELEMENTS[palace],position:PALACE_POSITION[7],index:7,shi:SHI_POSITION[7],ying:(SHI_POSITION[7]+3)%6});
+      const pure=DATA.trigrams[palace].lines.concat(DATA.trigrams[palace].lines);
+      const sequence=[pure];
+      for(let pos=1;pos<=5;pos++) sequence.push(flip(sequence[pos-1],pos-1));
+      const wanderer=flip(sequence[5],3); // 五世卦變第四爻，成遊魂卦
+      sequence.push(wanderer);
+      const returning=flip(flip(flip(wanderer,0),1),2); // 遊魂卦內卦三爻復原，成歸魂卦
+      sequence.push(returning);
+      sequence.forEach((lines,pos)=>{
+        map.set(keyOf(lines),{palace,element:PALACE_ELEMENTS[palace],position:PALACE_POSITION[pos],index:pos,shi:SHI_POSITION[pos],ying:(SHI_POSITION[pos]+3)%6,sequence});
+      });
     });
     return map;
   }
@@ -324,7 +348,7 @@ tbody tr.moving{background:var(--gold-soft)}
     const monthPo=BRANCHES[(BRANCH_INDEX[monthZhi]+6)%12];
     return {dayGanzhi,dayGan,dayZhi,monthZhi,xunKong,monthPo,solarText:date.toLocaleString('zh-TW',{hour12:false})};
   }
-  function makeHexagram(values){
+  function makeHexagram(values,fushenRule='bushi'){
     const lines=values.map(v=>(v===7||v===9)?1:0);
     const changedValues=values.map(v=>v===6?7:v===9?8:v);
     const changedLines=changedValues.map(v=>(v===7||v===9)?1:0);
@@ -336,11 +360,28 @@ tbody tr.moving{background:var(--gold-soft)}
     if(!mainName || !changedName) throw new Error('六十四卦資料不完整');
     const main=makeNajia(lines,palace.element);
     const changed=makeNajia(changedLines,palace.element); // 變爻六親沿用本卦卦宮五行
-    const present=new Set(main.rows.map(r=>r.kin));
-    const pureBits=DATA.trigrams[palace.palace].lines.concat(DATA.trigrams[palace.palace].lines);
-    const pure=makeNajia(pureBits,palace.element);
     const hidden=Array(6).fill(null);
-    pure.rows.forEach((row,i)=>{ if(!present.has(row.kin)) hidden[i]=row; });
+    if(fushenRule==='jingfang'){
+      let sourceLines,sourcePosition=palace.shi;
+      if(palace.index===0){
+        const oppositeBits=DATA.trigrams[palace.palace].lines.map(bit=>bit?0:1);
+        const oppositeName=TRIGRAMS_BY_BITS.get(keyOf(oppositeBits));
+        sourceLines=DATA.trigrams[oppositeName].lines.concat(DATA.trigrams[oppositeName].lines);
+        sourcePosition=5; // 八純卦以相反純卦取伏，伏在上爻（世爻）
+      }else if(palace.index<=5){
+        sourceLines=palace.sequence[0]; // 一世至五世取本宮首卦同位
+      }else if(palace.index===6){
+        sourceLines=palace.sequence[5]; // 遊魂取其所從變的五世卦
+      }else{
+        sourceLines=palace.sequence[6]; // 歸魂取其所從變的遊魂卦
+      }
+      hidden[palace.shi]=makeNajia(sourceLines,palace.element).rows[sourcePosition];
+    }else{
+      const present=new Set(main.rows.map(r=>r.kin));
+      const pureBits=DATA.trigrams[palace.palace].lines.concat(DATA.trigrams[palace.palace].lines);
+      const pure=makeNajia(pureBits,palace.element);
+      pure.rows.forEach((row,i)=>{ if(!present.has(row.kin)) hidden[i]=row; });
+    }
     return {values,lines,changedValues,changedLines,palace,mainName,changedName,main,changed,hidden,moving:values.map((v,i)=>(v===6||v===9)?i:-1).filter(i=>i>=0)};
   }
   function lineMarkup(isYang){
@@ -355,7 +396,8 @@ tbody tr.moving{background:var(--gold-soft)}
   }
   function renderChart(values,question,date){
     const calendar=getCalendar(date);
-    const chart=makeHexagram(values);
+    const fushenRule=$('fushenMethod').value;
+    const chart=makeHexagram(values,fushenRule);
     const mainHex=DATA.hexagrams.find(h=>h[0]===chart.mainName);
     const changedHex=DATA.hexagrams.find(h=>h[0]===chart.changedName);
     const palaceLabel=`${chart.palace.palace}宮・${chart.palace.element}・${chart.palace.position}卦`;
@@ -368,6 +410,7 @@ tbody tr.moving{background:var(--gold-soft)}
     $('changedTrigrams').innerHTML=`<span class="trigram-chip">上卦 ${chart.changed.upperName}</span><span>／</span><span class="trigram-chip">下卦 ${chart.changed.lowerName}</span>`;
     $('calendarMeta').innerHTML=[
       `<span class="meta-chip">起卦時間 <strong>${calendar.solarText}</strong></span>`,
+      `<span class="meta-chip">伏神排法 <strong>${fushenRule==='jingfang'?'京房易卦':'卜筮正宗'}</strong></span>`,
       `<span class="meta-chip">月建 <strong>${calendar.monthZhi}</strong></span>`,
       `<span class="meta-chip">日辰 <strong>${calendar.dayGanzhi}</strong></span>`,
       `<span class="meta-chip">旬空 <strong>${calendar.xunKong.join('、')}</strong></span>`,
@@ -451,6 +494,7 @@ tbody tr.moving{background:var(--gold-soft)}
   function clearManual(){ document.querySelectorAll('[data-line]').forEach(el=>el.value=''); $('manualError').textContent=''; }
   function startChart(values){
     try{
+      if($('najiaMethod').value!=='jingfang') throw new Error('此納甲流派尚未完成規則核對。請在進階設定選回「京房易之納甲法」後再排盤。');
       if(!Array.isArray(values)||values.length!==6||values.some(v=>![6,7,8,9].includes(v))) throw new Error('請先完成六爻輸入。');
       const date=new Date($('castTime').value);
       if(Number.isNaN(date.getTime())) throw new Error('請輸入有效的起卦時間。');
@@ -465,13 +509,23 @@ tbody tr.moving{background:var(--gold-soft)}
     $('resultPanel').hidden=true;
     $('question').value='';
     $('castTime').value=makeLocalDateValue(new Date());
-    clearManual();resetCoins();setMode('manual');
+    $('najiaMethod').value='jingfang';$('fushenMethod').value='bushi';updateMethodNote();
+    clearManual();resetCoins();setMode('coin');
     $('castingPanel').scrollIntoView({behavior:'smooth',block:'start'});
+  }
+  function updateMethodNote(){
+    const current=$('najiaMethod').value;
+    const base='目前已完整實作「京房易之納甲法」。';
+    $('methodNote').textContent=current==='jingfang'
+      ?base+'「京房易之乾卦自午起」、「藏山雷學之藏山卜」及「卦理說真」已列入選單，仍待逐派核對原始排法後實裝。'
+      :'此納甲流派已列入設定，但計算規則尚未完成核對；目前暫停排盤，避免以其他流派的算法冒充。請先選回「京房易之納甲法」。';
   }
   function setTheme(theme){ document.body.classList.toggle('light',theme==='light'); }
   $('themeBtn').addEventListener('click',()=>setTheme(document.body.classList.contains('light')?'dark':'light'));
   window.addEventListener('matrix:theme',event=>{ if(event.detail?.theme) setTheme(event.detail.theme); });
   document.querySelectorAll('[data-mode]').forEach(btn=>btn.addEventListener('click',()=>setMode(btn.dataset.mode)));
+  $('najiaMethod').addEventListener('change',updateMethodNote);
+  $('fushenMethod').addEventListener('change',()=>{ $('methodNote').textContent=$('najiaMethod').value==='jingfang'?'伏神排法已切換；重新排盤後會依所選流派重新安置伏神。其他納甲流派仍待完成原始規則核對。':'目前所選納甲法尚未實裝，請先選回「京房易之納甲法」。'; });
   $('buildManual').addEventListener('click',()=>{
     const values=Array.from({length:6},(_,i)=>Number(document.querySelector(`[data-line="${i}"]`)?.value||0));
     if(values.some(v=>!v)){ $('manualError').textContent='六爻尚未輸入完整，請確認初爻至上爻都有選擇。'; return; }
@@ -485,7 +539,7 @@ tbody tr.moving{background:var(--gold-soft)}
   $('newCast').addEventListener('click',resetApp);
   $('manualPanel').insertAdjacentHTML('beforeend','<div id="manualError" class="coin-status" role="alert"></div>');
   $('castTime').value=makeLocalDateValue(new Date());
-  initManual();drawCoinList();
+  initManual();drawCoinList();setMode('coin');updateMethodNote();
 
   // 基礎完整性檢查：64 卦必須全部且唯一歸入八宮。
   if(!DATA || DATA.hexagrams?.length!==64 || HEXAGRAM_NAME_BY_BITS.size!==64 || PALACE_MAP.size!==64){
