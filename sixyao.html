@@ -410,6 +410,7 @@ tbody tr.moving{background:var(--gold-soft)}
     $('changedTrigrams').innerHTML=`<span class="trigram-chip">上卦 ${chart.changed.upperName}</span><span>／</span><span class="trigram-chip">下卦 ${chart.changed.lowerName}</span>`;
     $('calendarMeta').innerHTML=[
       `<span class="meta-chip">起卦時間 <strong>${calendar.solarText}</strong></span>`,
+      `<span class="meta-chip">納甲排法 <strong>京房易之納甲法</strong></span>`,
       `<span class="meta-chip">伏神排法 <strong>${fushenRule==='jingfang'?'京房易卦':'卜筮正宗'}</strong></span>`,
       `<span class="meta-chip">月建 <strong>${calendar.monthZhi}</strong></span>`,
       `<span class="meta-chip">日辰 <strong>${calendar.dayGanzhi}</strong></span>`,
