@@ -1,0 +1,498 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0f0e0c">
+<title>MATRIX｜六爻排盤</title>
+<script src="./lunar.min.js"></script>
+<script src="./bagua-data.js"></script>
+<style>
+:root{
+  color-scheme:dark;
+  --bg:#0f0e0c;--panel:#181612;--panel2:#211e18;--ink:#e8dfcf;--muted:#a39883;
+  --gold:#d4a75b;--gold-soft:rgba(212,167,91,.13);--line:rgba(212,167,91,.24);
+  --green:#7aab8a;--red:#c06060;--shadow:0 12px 36px rgba(0,0,0,.22);
+  --wood:#79a77d;--fire:#ca7770;--earth:#c1a064;--metal:#b9bdc1;--water:#78a8c7;
+}
+body.light{
+  color-scheme:light;
+  --bg:#f5eedc;--panel:#fffaf0;--panel2:#ede4cc;--ink:#403729;--muted:#81745e;
+  --gold:#80551e;--gold-soft:rgba(128,85,30,.10);--line:rgba(128,85,30,.25);
+  --green:#3d7a52;--red:#9a3030;--shadow:0 12px 30px rgba(75,53,20,.08);
+  --wood:#39784b;--fire:#a64d4d;--earth:#8c6d31;--metal:#60666b;--water:#315d82;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html{min-height:100%;background:var(--bg)}
+body{margin:0;min-height:100dvh;background:var(--bg);color:var(--ink);font:14px/1.65 "PingFang TC","Microsoft JhengHei",sans-serif}
+button,input,select,textarea{font:inherit}
+button{cursor:pointer}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px solid var(--gold);outline-offset:3px}
+[hidden]{display:none!important}
+.page{width:min(100%,980px);margin:0 auto;padding:0 16px calc(32px + env(safe-area-inset-bottom))}
+.topbar{height:58px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--line);margin:0 -16px;padding:0 16px}
+.brand{display:flex;align-items:center;gap:10px;min-width:0}
+.brand-mark{width:30px;height:30px;border:1px solid var(--gold);border-radius:50%;display:grid;place-items:center;color:var(--gold);font-family:serif;font-size:17px}
+.brand-name{font:600 13px/1.2 Georgia,serif;letter-spacing:2.8px;color:var(--gold)}
+.brand-sub{font-size:10px;letter-spacing:1.8px;color:var(--muted);margin-top:3px}
+.theme-btn{width:32px;height:32px;border:1px solid var(--line);border-radius:50%;background:transparent;color:var(--gold);font-size:15px}
+.hero{text-align:center;padding:22px 0 18px}
+.eyebrow{font:11px Georgia,serif;letter-spacing:3px;color:var(--muted)}
+h1{font-size:25px;letter-spacing:5px;font-weight:500;color:var(--gold);margin:5px 0 0}
+.hero-note{font-size:12px;color:var(--muted);margin-top:5px;letter-spacing:1px}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:13px;padding:16px;margin:0 0 13px;box-shadow:var(--shadow)}
+.section-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:12px}
+.section-title{font-size:14px;font-weight:700;letter-spacing:1px;color:var(--gold)}
+.section-hint{font-size:11px;color:var(--muted)}
+.label{display:block;font-size:12px;color:var(--muted);margin-bottom:6px}
+.input,.select{width:100%;background:var(--bg);border:1px solid var(--line);border-radius:8px;color:var(--ink);padding:10px 11px;min-width:0}
+.input::placeholder{color:var(--muted);opacity:.7}
+.field-grid{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(220px,1fr);gap:12px}
+.mode-row{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:15px 0 12px}
+.mode-switch{display:inline-flex;gap:3px;padding:3px;border:1px solid var(--line);border-radius:8px;background:var(--bg)}
+.mode-switch button{border:0;border-radius:6px;background:transparent;color:var(--muted);font-size:12px;padding:6px 14px}
+.mode-switch button.active{background:var(--gold-soft);color:var(--gold);box-shadow:inset 0 0 0 1px var(--line)}
+.yao-list{display:grid;grid-template-columns:1fr 1fr;gap:8px 12px}
+.yao-input-row{display:grid;grid-template-columns:88px minmax(0,1fr);align-items:center;gap:9px}
+.yao-name{font-size:12px;color:var(--muted)}
+.yao-name strong{color:var(--gold);font-weight:600;margin-right:5px}
+.line-select{width:100%;background:var(--bg);border:1px solid var(--line);border-radius:8px;color:var(--ink);padding:9px 10px;min-width:0}
+.form-actions{display:flex;gap:9px;margin-top:15px}
+.primary-btn,.secondary-btn{min-height:42px;border-radius:8px;padding:9px 16px;letter-spacing:.5px}
+.primary-btn{flex:1;border:1px solid var(--gold);background:var(--gold);color:var(--bg);font-weight:700}
+.secondary-btn{border:1px solid var(--line);background:transparent;color:var(--gold)}
+.primary-btn:disabled{opacity:.4;cursor:not-allowed}
+.hint{font-size:11px;color:var(--muted);margin-top:9px}
+.coin-progress{height:5px;background:var(--panel2);border-radius:5px;overflow:hidden;margin:12px 0}
+.coin-progress-fill{height:100%;width:0;background:var(--gold);transition:width .25s ease}
+.coin-list{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.coin-card{background:var(--bg);border:1px solid var(--line);border-radius:9px;padding:9px 5px;text-align:center;min-height:88px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px}
+.coin-card.current{border-color:var(--gold);background:var(--gold-soft)}
+.coin-card.done .coin-value{color:var(--green)}
+.coin-label{font-size:11px;color:var(--muted)}
+.coin-value{font-size:15px;color:var(--gold);font-weight:700}
+.coin-faces{display:flex;gap:5px;min-height:18px;align-items:center;justify-content:center}
+.coin-face{width:22px;height:22px;border:1px solid var(--gold);border-radius:50%;display:grid;place-items:center;font-size:9px;color:var(--gold);background:var(--panel2)}
+.coin-face.flip{animation:coinflip .55s ease-in-out}
+@keyframes coinflip{0%{transform:rotateY(0) scale(1)}45%{transform:rotateY(540deg) scale(.72)}100%{transform:rotateY(1080deg) scale(1)}}
+.coin-controls{display:flex;align-items:center;gap:10px;margin-top:13px}
+.coin-controls .primary-btn{flex:1}
+.coin-status{min-height:20px;color:var(--muted);font-size:11px;margin-top:8px;text-align:center}
+.settings{margin-top:13px;border:1px solid var(--line);border-radius:9px;overflow:hidden}
+.settings summary{padding:10px 12px;background:var(--gold-soft);color:var(--gold);font-size:12px;cursor:pointer}
+.settings-body{padding:12px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.setting-item{min-width:0}
+.setting-value{font-size:12px;color:var(--ink);padding:8px 9px;background:var(--bg);border-radius:7px;border:1px solid var(--line)}
+.result-section{scroll-margin-top:10px}
+.result-header{text-align:center;padding:6px 0 12px}
+.result-kicker{font-size:11px;color:var(--muted);letter-spacing:2px}
+.result-title{font-size:27px;letter-spacing:3px;color:var(--gold);font-weight:600;margin:2px 0}
+.result-subtitle{font-size:12px;color:var(--muted)}
+.result-pair{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:10px 0 14px}
+.hex-card{background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:12px;text-align:center;min-width:0}
+.hex-card.changed{border-color:var(--gold)}
+.hex-card-label{font-size:11px;color:var(--muted)}
+.hex-card-name{font-size:20px;color:var(--gold);font-weight:700;margin:2px 0}
+.hex-card-meta{font-size:11px;color:var(--muted)}
+.trigram-pair{display:flex;justify-content:center;align-items:center;gap:7px;margin-top:8px;font-size:12px;color:var(--ink)}
+.trigram-chip{padding:3px 8px;border:1px solid var(--line);border-radius:6px;background:var(--panel)}
+.meta-strip{display:flex;flex-wrap:wrap;justify-content:center;gap:7px;margin:12px 0 4px}
+.meta-chip{border:1px solid var(--line);background:var(--bg);border-radius:20px;padding:4px 9px;font-size:11px;color:var(--muted)}
+.meta-chip strong{color:var(--gold);font-weight:600}
+.chart-note{font-size:11px;color:var(--muted);text-align:center;margin:11px 0 0}
+.table-scroll{width:100%;overflow-x:auto;-webkit-overflow-scrolling:touch;border:1px solid var(--line);border-radius:9px}
+table{width:100%;min-width:870px;border-collapse:collapse;font-size:12px;background:var(--bg)}
+th,td{padding:10px 8px;text-align:center;border-bottom:1px solid var(--line);white-space:nowrap}
+th{background:var(--panel2);color:var(--muted);font-weight:600}
+tbody tr:last-child td{border-bottom:0}
+tbody tr.moving{background:var(--gold-soft)}
+.position{color:var(--muted);text-align:left;padding-left:12px}
+.position strong{display:block;color:var(--gold);font-size:12px}
+.position small{font-size:10px}
+.spirit{font-weight:700;color:var(--gold)}
+.kin{font-weight:600}
+.element-wood{color:var(--wood)}.element-fire{color:var(--fire)}.element-earth{color:var(--earth)}.element-metal{color:var(--metal)}.element-water{color:var(--water)}
+.najia{font-variant-numeric:tabular-nums}
+.najia strong{font-size:13px}
+.najia small{color:var(--muted);margin-left:3px}
+.yao-symbol{display:inline-flex;align-items:center;justify-content:center;gap:3px;min-width:42px;height:16px;vertical-align:middle}
+.yang-line{width:38px;height:5px;border-radius:2px;background:var(--gold);display:block}
+.yin-line{display:flex;gap:5px;width:38px;height:5px}
+.yin-line i{height:5px;flex:1;background:var(--gold);border-radius:2px}
+.change-mark{font-size:10px;color:var(--red);margin-left:5px}
+.shiying{display:inline-block;font-size:10px;color:var(--gold);border:1px solid var(--gold);border-radius:4px;padding:1px 4px;margin-left:4px}
+.status-tags{display:flex;justify-content:center;gap:3px;margin-top:4px}
+.status-tag{font-size:9px;color:var(--red);border:1px solid currentColor;border-radius:3px;padding:0 3px;line-height:1.5}
+.fushen{color:var(--muted);font-size:11px;white-space:normal;min-width:95px}
+.fushen strong{color:var(--gold)}
+.legend{display:flex;flex-wrap:wrap;gap:8px 15px;margin-top:12px;font-size:10px;color:var(--muted)}
+.legend span{display:flex;align-items:center;gap:5px}
+.legend-dot{width:7px;height:7px;border-radius:50%;background:var(--gold)}
+.disclaimer{margin-top:13px;padding:10px 12px;border-left:2px solid var(--gold);background:var(--gold-soft);font-size:11px;color:var(--muted);line-height:1.7}
+.result-actions{display:flex;gap:9px;margin-top:13px}
+.result-actions button{flex:1}
+.empty-note{text-align:center;color:var(--muted);font-size:12px;padding:12px}
+@media(max-width:620px){
+  .page{padding-left:12px;padding-right:12px}
+  .field-grid{grid-template-columns:1fr}
+  .yao-list{grid-template-columns:1fr}
+  .yao-input-row{grid-template-columns:88px minmax(0,1fr)}
+  .settings-body{grid-template-columns:1fr}
+  .result-pair{gap:7px}
+  .hex-card{padding:10px 5px}
+  .hex-card-name{font-size:18px}
+  .form-actions{position:sticky;bottom:calc(8px + env(safe-area-inset-bottom));background:var(--panel);padding:6px 0;z-index:2}
+}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+<div class="page">
+  <header class="topbar">
+    <div class="brand"><div class="brand-mark">卦</div><div><div class="brand-name">MATRIX</div><div class="brand-sub">YI STUDY · SIX YAO</div></div></div>
+    <button class="theme-btn" id="themeBtn" type="button" aria-label="切換深淺色">◑</button>
+  </header>
+
+  <section class="hero">
+    <div class="eyebrow">JING FANG · LIU YAO</div>
+    <h1>六爻排盤</h1>
+    <div class="hero-note">起卦・納甲・六親・世應</div>
+  </section>
+
+  <section class="panel" id="castingPanel">
+    <div class="section-head"><div class="section-title">起卦資料</div><div class="section-hint">依初爻至上爻記錄</div></div>
+    <div class="field-grid">
+      <div><label class="label" for="question">占問事項（選填）</label><input class="input" id="question" maxlength="120" placeholder="例如：這次工作調動的發展如何？"></div>
+      <div><label class="label" for="castTime">起卦時間</label><input class="input" id="castTime" type="datetime-local"></div>
+    </div>
+    <div class="mode-row">
+      <span class="label" style="margin:0">起卦方式</span>
+      <div class="mode-switch" role="group" aria-label="起卦方式">
+        <button type="button" class="active" data-mode="manual">手動輸入</button>
+        <button type="button" data-mode="coin">電腦擲幣</button>
+      </div>
+    </div>
+    <div id="manualPanel">
+      <div class="section-head"><div class="section-title">六爻輸入</div><div class="section-hint">由上而下輸入，第六爻在最上方</div></div>
+      <div class="yao-list" id="manualYaoList"></div>
+      <div class="form-actions"><button type="button" class="secondary-btn" id="clearManual">清空</button><button type="button" class="primary-btn" id="buildManual">開始排盤</button></div>
+      <div class="hint">6 老陰（動）・7 少陽（靜）・8 少陰（靜）・9 老陽（動）</div>
+    </div>
+
+    <div id="coinPanel" hidden>
+      <div class="section-head"><div class="section-title">三錢起卦</div><div class="section-hint" id="coinCount">已完成 0 / 6 爻</div></div>
+      <div class="coin-progress"><div class="coin-progress-fill" id="coinProgress"></div></div>
+      <div class="coin-list" id="coinList"></div>
+      <div class="coin-controls"><button type="button" class="secondary-btn" id="resetCoins">重新起卦</button><button type="button" class="primary-btn" id="throwCoins">擲出初爻</button></div>
+      <div class="coin-status" id="coinStatus" aria-live="polite">按下擲幣後，系統會隨機產生三枚銅錢結果。</div>
+      <div class="form-actions" id="coinBuildRow" hidden><button type="button" class="primary-btn" id="buildCoins">完成起卦並排盤</button></div>
+      <div class="hint">陽面記 3、陰面記 2；三枚相加得 6、7、8 或 9。每次由初爻開始，連續擲六次。</div>
+    </div>
+
+    <details class="settings">
+      <summary>進階設定與排盤口徑</summary>
+      <div class="settings-body">
+        <div class="setting-item"><div class="label">納甲</div><div class="setting-value">京房易之納甲法</div></div>
+        <div class="setting-item"><div class="label">伏神</div><div class="setting-value">本宮首卦同位取伏（《卜筮正宗》通行法）</div></div>
+        <div class="setting-item"><div class="label">六親與變爻</div><div class="setting-value">以本卦卦宮五行定六親，變爻沿用</div></div>
+      </div>
+    </details>
+  </section>
+
+  <section class="panel result-section" id="resultPanel" hidden>
+    <div class="result-header">
+      <div class="result-kicker">CASTING RESULT</div>
+      <div class="result-title">六爻排盤</div>
+      <div class="result-subtitle" id="resultQuestion">—</div>
+    </div>
+    <div class="result-pair">
+      <div class="hex-card">
+        <div class="hex-card-label">本卦</div><div class="hex-card-name" id="mainHexName">—</div><div class="hex-card-meta" id="mainHexMeta">—</div>
+        <div class="trigram-pair" id="mainTrigrams"></div>
+      </div>
+      <div class="hex-card changed">
+        <div class="hex-card-label">之卦</div><div class="hex-card-name" id="changedHexName">—</div><div class="hex-card-meta" id="changedHexMeta">—</div>
+        <div class="trigram-pair" id="changedTrigrams"></div>
+      </div>
+    </div>
+    <div class="meta-strip" id="calendarMeta"></div>
+    <div class="section-head" style="margin-top:17px"><div class="section-title">納甲排盤</div><div class="section-hint" id="movingSummary">—</div></div>
+    <div class="table-scroll" tabindex="0" aria-label="六爻排盤表，可左右滑動">
+      <table>
+        <thead><tr><th>爻位</th><th>六神</th><th>伏神</th><th>本卦六親</th><th>本卦納甲</th><th>本卦</th><th>之卦納甲</th><th>變爻六親</th><th>之卦</th></tr></thead>
+        <tbody id="chartRows"></tbody>
+      </table>
+    </div>
+    <div class="legend">
+      <span><i class="legend-dot"></i> 世爻／應爻以標籤標示</span>
+      <span><i class="legend-dot" style="background:var(--red)"></i> 動爻</span>
+      <span>旬空、月破標記於納甲地支旁</span>
+    </div>
+    <div class="disclaimer">本版提供起卦與傳統裝卦資料，不含吉凶判斷、應期推論或 AI 解卦。排盤以京房八宮、京房納甲及本宮五行六親為基準；日柱採午夜 00:00 換日，月建依節氣月。</div>
+    <div class="result-actions"><button type="button" class="secondary-btn" id="backToEdit">返回修改</button><button type="button" class="primary-btn" id="newCast">重新起卦</button></div>
+  </section>
+</div>
+
+<script>
+(() => {
+  'use strict';
+
+  const $ = id => document.getElementById(id);
+  const DATA = window.BAGUA_DATA;
+  const STEMS = ['甲','乙','丙','丁','戊','己','庚','辛','壬','癸'];
+  const BRANCHES = ['子','丑','寅','卯','辰','巳','午','未','申','酉','戌','亥'];
+  const ELEMENTS = ['木','火','土','金','水'];
+  const ELEMENT_OF_BRANCH = {子:'水',丑:'土',寅:'木',卯:'木',辰:'土',巳:'火',午:'火',未:'土',申:'金',酉:'金',戌:'土',亥:'水'};
+  const GENERATES = {木:'火',火:'土',土:'金',金:'水',水:'木'};
+  const CONTROLS = {木:'土',土:'水',水:'火',火:'金',金:'木'};
+  const RELATIVES = ['父母','兄弟','子孫','妻財','官鬼'];
+  const SIX_SPIRITS = ['青龍','朱雀','勾陳','螣蛇','白虎','玄武'];
+  const SPIRIT_START = {甲:0,乙:0,丙:1,丁:1,戊:2,己:3,庚:4,辛:4,壬:5,癸:5};
+  const NAJIA = {
+    乾:{innerStem:'甲',outerStem:'壬',inner:['子','寅','辰'],outer:['午','申','戌']},
+    坎:{innerStem:'戊',outerStem:'戊',inner:['寅','辰','午'],outer:['申','戌','子']},
+    艮:{innerStem:'丙',outerStem:'丙',inner:['辰','午','申'],outer:['戌','子','寅']},
+    震:{innerStem:'庚',outerStem:'庚',inner:['子','寅','辰'],outer:['午','申','戌']},
+    巽:{innerStem:'辛',outerStem:'辛',inner:['丑','亥','酉'],outer:['未','巳','卯']},
+    離:{innerStem:'己',outerStem:'己',inner:['卯','丑','亥'],outer:['酉','未','巳']},
+    坤:{innerStem:'乙',outerStem:'癸',inner:['未','巳','卯'],outer:['丑','亥','酉']},
+    兌:{innerStem:'丁',outerStem:'丁',inner:['巳','卯','丑'],outer:['亥','酉','未']}
+  };
+  const PALACE_ELEMENTS = {乾:'金',兌:'金',離:'火',震:'木',巽:'木',坎:'水',艮:'土',坤:'土'};
+  const PALACE_POSITION = ['本宮','一世','二世','三世','四世','五世','遊魂','歸魂'];
+  const SHI_POSITION = [5,0,1,2,3,4,3,2];
+  const BRANCH_INDEX = Object.fromEntries(BRANCHES.map((v,i)=>[v,i]));
+  const ELEMENT_CLASS = {木:'element-wood',火:'element-fire',土:'element-earth',金:'element-metal',水:'element-water'};
+  const TRIGRAMS_BY_BITS = new Map(Object.entries(DATA?.trigrams || {}).map(([name,t])=>[t.lines.join(''),name]));
+  const HEXAGRAM_NAME_BY_BITS = new Map((DATA?.hexagrams || []).map(([name,upper,lower])=>{
+    const bits = (DATA.trigrams[lower]?.lines || []).concat(DATA.trigrams[upper]?.lines || []).join('');
+    return [bits,name];
+  }));
+
+  function flip(lines,index){ const next=lines.slice(); next[index]=next[index] ? 0 : 1; return next; }
+  function keyOf(lines){ return lines.join(''); }
+  function elementRelation(self, other){
+    if(self===other) return '兄弟';
+    if(GENERATES[self]===other) return '子孫';
+    if(CONTROLS[self]===other) return '妻財';
+    if(CONTROLS[other]===self) return '官鬼';
+    if(GENERATES[other]===self) return '父母';
+    throw new Error(`無法判定五行六親：${self}/${other}`);
+  }
+  function makeNajia(lines, palaceElement){
+    const lowerName = TRIGRAMS_BY_BITS.get(keyOf(lines.slice(0,3)));
+    const upperName = TRIGRAMS_BY_BITS.get(keyOf(lines.slice(3,6)));
+    if(!lowerName || !upperName) throw new Error('無法辨識上下卦');
+    const rows = lines.map((_,i)=>{
+      const isOuter=i>=3, trigram=isOuter?upperName:lowerName, local=i%3, rule=NAJIA[trigram];
+      const branch=(isOuter?rule.outer:rule.inner)[local];
+      const stem=isOuter?rule.outerStem:rule.innerStem;
+      const element=ELEMENT_OF_BRANCH[branch];
+      return {stem,branch,element,kin:elementRelation(palaceElement,element),trigram};
+    });
+    return {rows,lowerName,upperName};
+  }
+  function buildPalaceMap(){
+    const map=new Map();
+    Object.keys(NAJIA).forEach(palace=>{
+      let lines=DATA.trigrams[palace].lines.concat(DATA.trigrams[palace].lines);
+      for(let pos=0;pos<6;pos++){
+        if(pos>0) lines=flip(lines,pos-1);
+        map.set(keyOf(lines),{palace,element:PALACE_ELEMENTS[palace],position:PALACE_POSITION[pos],index:pos,shi:SHI_POSITION[pos],ying:(SHI_POSITION[pos]+3)%6});
+      }
+      lines=flip(lines,3); // 五世卦再變第四爻，成遊魂卦
+      map.set(keyOf(lines),{palace,element:PALACE_ELEMENTS[palace],position:PALACE_POSITION[6],index:6,shi:SHI_POSITION[6],ying:(SHI_POSITION[6]+3)%6});
+      lines=flip(flip(flip(lines,0),1),2); // 內卦三爻復原，成歸魂卦
+      map.set(keyOf(lines),{palace,element:PALACE_ELEMENTS[palace],position:PALACE_POSITION[7],index:7,shi:SHI_POSITION[7],ying:(SHI_POSITION[7]+3)%6});
+    });
+    return map;
+  }
+  const PALACE_MAP=buildPalaceMap();
+
+  function getCalendar(date){
+    if(typeof Lunar==='undefined' || typeof Lunar.fromDate!=='function') throw new Error('曆法資料未載入，請確認 lunar.min.js');
+    const lunar=Lunar.fromDate(date);
+    const dayGanzhi=lunar.getDayInGanZhi();
+    const dayGan=dayGanzhi[0],dayZhi=dayGanzhi[1];
+    const monthZhi=lunar.getMonthZhiExact();
+    const cycle=[];
+    for(let i=0;i<60;i++) cycle.push(STEMS[i%10]+BRANCHES[i%12]);
+    const dayIndex=cycle.indexOf(dayGanzhi);
+    if(dayIndex<0) throw new Error(`無法辨識日干支：${dayGanzhi}`);
+    const xunStart=Math.floor(dayIndex/10)*10;
+    const xunKong=[BRANCHES[(xunStart+10)%12],BRANCHES[(xunStart+11)%12]];
+    const monthPo=BRANCHES[(BRANCH_INDEX[monthZhi]+6)%12];
+    return {dayGanzhi,dayGan,dayZhi,monthZhi,xunKong,monthPo,solarText:date.toLocaleString('zh-TW',{hour12:false})};
+  }
+  function makeHexagram(values){
+    const lines=values.map(v=>(v===7||v===9)?1:0);
+    const changedValues=values.map(v=>v===6?7:v===9?8:v);
+    const changedLines=changedValues.map(v=>(v===7||v===9)?1:0);
+    const mainKey=keyOf(lines),changedKey=keyOf(changedLines);
+    const palace=PALACE_MAP.get(mainKey);
+    if(!palace) throw new Error('六爻組合未能歸入京房八宮');
+    const mainName=HEXAGRAM_NAME_BY_BITS.get(mainKey);
+    const changedName=HEXAGRAM_NAME_BY_BITS.get(changedKey);
+    if(!mainName || !changedName) throw new Error('六十四卦資料不完整');
+    const main=makeNajia(lines,palace.element);
+    const changed=makeNajia(changedLines,palace.element); // 變爻六親沿用本卦卦宮五行
+    const present=new Set(main.rows.map(r=>r.kin));
+    const pureBits=DATA.trigrams[palace.palace].lines.concat(DATA.trigrams[palace.palace].lines);
+    const pure=makeNajia(pureBits,palace.element);
+    const hidden=Array(6).fill(null);
+    pure.rows.forEach((row,i)=>{ if(!present.has(row.kin)) hidden[i]=row; });
+    return {values,lines,changedValues,changedLines,palace,mainName,changedName,main,changed,hidden,moving:values.map((v,i)=>(v===6||v===9)?i:-1).filter(i=>i>=0)};
+  }
+  function lineMarkup(isYang){
+    return isYang?'<span class="yao-symbol"><i class="yang-line"></i></span>':'<span class="yao-symbol"><i class="yin-line"><i></i><i></i></i></span>';
+  }
+  function elementText(text,element){ return `<span class="${ELEMENT_CLASS[element]||''}">${text}</span>`; }
+  function najiaMarkup(row,calendar){
+    const tags=[];
+    if(calendar.xunKong.includes(row.branch)) tags.push('<span class="status-tag">旬空</span>');
+    if(calendar.monthPo===row.branch) tags.push('<span class="status-tag">月破</span>');
+    return `<span class="najia"><strong>${row.stem}${row.branch}</strong><small>${elementText(row.element,row.element)}</small></span>${tags.length?`<span class="status-tags">${tags.join('')}</span>`:''}`;
+  }
+  function renderChart(values,question,date){
+    const calendar=getCalendar(date);
+    const chart=makeHexagram(values);
+    const mainHex=DATA.hexagrams.find(h=>h[0]===chart.mainName);
+    const changedHex=DATA.hexagrams.find(h=>h[0]===chart.changedName);
+    const palaceLabel=`${chart.palace.palace}宮・${chart.palace.element}・${chart.palace.position}卦`;
+    $('resultQuestion').textContent=question.trim() || '未填寫占問事項';
+    $('mainHexName').textContent=chart.mainName;
+    $('mainHexMeta').textContent=palaceLabel;
+    $('mainTrigrams').innerHTML=`<span class="trigram-chip">上卦 ${chart.main.upperName}</span><span>／</span><span class="trigram-chip">下卦 ${chart.main.lowerName}</span>`;
+    $('changedHexName').textContent=chart.changedName;
+    $('changedHexMeta').textContent=chart.moving.length?`動爻：${chart.moving.map(i=>i+1).join('、')}爻`:'六爻皆靜・本卦不變';
+    $('changedTrigrams').innerHTML=`<span class="trigram-chip">上卦 ${chart.changed.upperName}</span><span>／</span><span class="trigram-chip">下卦 ${chart.changed.lowerName}</span>`;
+    $('calendarMeta').innerHTML=[
+      `<span class="meta-chip">起卦時間 <strong>${calendar.solarText}</strong></span>`,
+      `<span class="meta-chip">月建 <strong>${calendar.monthZhi}</strong></span>`,
+      `<span class="meta-chip">日辰 <strong>${calendar.dayGanzhi}</strong></span>`,
+      `<span class="meta-chip">旬空 <strong>${calendar.xunKong.join('、')}</strong></span>`,
+      `<span class="meta-chip">月破 <strong>${calendar.monthPo}</strong></span>`
+    ].join('');
+    $('movingSummary').textContent=chart.moving.length?`共 ${chart.moving.length} 個動爻`:'無動爻';
+    const spiritStart=SPIRIT_START[calendar.dayGan];
+    const rows=[];
+    for(let i=5;i>=0;i--){
+      const main=chart.main.rows[i],next=chart.changed.rows[i],hidden=chart.hidden[i];
+      const position=i===chart.palace.shi?'世':i===chart.palace.ying?'應':'';
+      const movement=chart.values[i]===6||chart.values[i]===9;
+      const spirit=SIX_SPIRITS[(spiritStart+i)%6];
+      const hiddenText=hidden?`<strong>${hidden.kin}</strong><br>${hidden.stem}${hidden.branch}${hidden.element}`:'—';
+      rows.push(`<tr class="${movement?'moving':''}">
+        <td class="position"><strong>${['初','二','三','四','五','上'][i]}爻</strong><small>${chart.values[i]} · ${chart.values[i]===6?'老陰':chart.values[i]===7?'少陽':chart.values[i]===8?'少陰':'老陽'}</small></td>
+        <td class="spirit">${spirit}</td>
+        <td class="fushen">${hiddenText}</td>
+        <td class="kin">${main.kin}</td>
+        <td>${najiaMarkup(main,calendar)}</td>
+        <td>${lineMarkup(!!chart.lines[i])}${position?`<span class="shiying">${position}</span>`:''}${movement?'<span class="change-mark">動</span>':''}</td>
+        <td>${najiaMarkup(next,calendar)}</td>
+        <td class="kin">${next.kin}</td>
+        <td>${lineMarkup(!!chart.changedLines[i])}</td>
+      </tr>`);
+    }
+    $('chartRows').innerHTML=rows.join('');
+    $('resultPanel').hidden=false;
+    $('resultPanel').scrollIntoView({behavior:'smooth',block:'start'});
+  }
+  function makeLocalDateValue(date){
+    const pad=n=>String(n).padStart(2,'0');
+    return `${date.getFullYear()}-${pad(date.getMonth()+1)}-${pad(date.getDate())}T${pad(date.getHours())}:${pad(date.getMinutes())}`;
+  }
+  function setMode(mode){
+    document.querySelectorAll('[data-mode]').forEach(btn=>btn.classList.toggle('active',btn.dataset.mode===mode));
+    $('manualPanel').hidden=mode!=='manual';
+    $('coinPanel').hidden=mode!=='coin';
+  }
+  function initManual(){
+    $('manualYaoList').innerHTML=Array.from({length:6},(_,n)=>{
+      const i=5-n;
+      return `<label class="yao-input-row"><span class="yao-name"><strong>${['初','二','三','四','五','上'][i]}爻</strong>${i===5?'上爻':i===0?'初爻':'第'+(i+1)+'爻'}</span><select class="line-select" data-line="${i}" aria-label="${i+1}爻"><option value="">請選擇爻象</option><option value="6">━━　━━　老陰（6）動</option><option value="7">━━━━━　少陽（7）靜</option><option value="8">━━　━━　少陰（8）靜</option><option value="9">━━━━━　老陽（9）動</option></select></label>`;
+    }).join('');
+  }
+  const coinResults=Array(6).fill(null);
+  let isThrowing=false;
+  function drawCoinList(animateIndex=-1){
+    $('coinList').innerHTML=Array.from({length:6},(_,n)=>{
+      const i=5-n,r=coinResults[i],current=coinResults.findIndex(v=>v===null);
+      const isCurrent=i===current && current!==-1;
+      const faces=r?r.faces.map(face=>`<i class="coin-face ${i===animateIndex?'flip':''}">${face===3?'陽':'陰'}</i>`).join(''):'<i class="coin-face">·</i><i class="coin-face">·</i><i class="coin-face">·</i>';
+      const valueText=r?`${r.value}・${r.label}`:isCurrent?'等待擲幣':'尚未起卦';
+      return `<div class="coin-card ${r?'done':''} ${isCurrent?'current':''}"><div class="coin-label">${['初','二','三','四','五','上'][i]}爻</div><div class="coin-faces">${faces}</div><div class="coin-value">${valueText}</div></div>`;
+    }).join('');
+    const done=coinResults.every(Boolean),count=coinResults.filter(Boolean).length;
+    $('coinCount').textContent=`已完成 ${count} / 6 爻`;
+    $('coinProgress').style.width=`${count/6*100}%`;
+    $('throwCoins').disabled=done||isThrowing;
+    $('throwCoins').textContent=done?'六爻已完成':`擲出${['初','二','三','四','五','上'][count]}爻`;
+    $('coinBuildRow').hidden=!done;
+  }
+  function resetCoins(){ coinResults.fill(null); isThrowing=false; $('coinStatus').textContent='按下擲幣後，系統會隨機產生三枚銅錢結果。'; drawCoinList(); }
+  function throwCoins(){
+    if(isThrowing) return;
+    const index=coinResults.findIndex(v=>v===null);
+    if(index<0) return;
+    if(!window.crypto?.getRandomValues){ $('coinStatus').textContent='此瀏覽環境不支援安全亂數，請改用 HTTPS 或 localhost。'; return; }
+    const random=new Uint8Array(3); window.crypto.getRandomValues(random);
+    const faces=Array.from(random,v=>(v%2===0?3:2));
+    const value=faces.reduce((sum,v)=>sum+v,0);
+    const labels={6:'老陰',7:'少陽',8:'少陰',9:'老陽'};
+    coinResults[index]={faces,value,label:labels[value]};
+    isThrowing=true;
+    $('throwCoins').disabled=true;
+    $('coinStatus').textContent=`三枚銅錢擲出：${faces.map(v=>v===3?'陽面（3）':'陰面（2）').join('、')}，合計 ${value}，${labels[value]}。`;
+    drawCoinList(index);
+    window.setTimeout(()=>{isThrowing=false;drawCoinList();},620);
+  }
+  function showError(message){ $('coinStatus').textContent=message; $('manualError').textContent=message; }
+  function clearManual(){ document.querySelectorAll('[data-line]').forEach(el=>el.value=''); $('manualError').textContent=''; }
+  function startChart(values){
+    try{
+      if(!Array.isArray(values)||values.length!==6||values.some(v=>![6,7,8,9].includes(v))) throw new Error('請先完成六爻輸入。');
+      const date=new Date($('castTime').value);
+      if(Number.isNaN(date.getTime())) throw new Error('請輸入有效的起卦時間。');
+      renderChart(values,$('question').value,date);
+      $('manualError').textContent='';
+    }catch(error){
+      $('manualError').textContent=error.message||'排盤發生錯誤。';
+      $('coinStatus').textContent=error.message||'排盤發生錯誤。';
+    }
+  }
+  function resetApp(){
+    $('resultPanel').hidden=true;
+    $('question').value='';
+    $('castTime').value=makeLocalDateValue(new Date());
+    clearManual();resetCoins();setMode('manual');
+    $('castingPanel').scrollIntoView({behavior:'smooth',block:'start'});
+  }
+  function setTheme(theme){ document.body.classList.toggle('light',theme==='light'); }
+  $('themeBtn').addEventListener('click',()=>setTheme(document.body.classList.contains('light')?'dark':'light'));
+  window.addEventListener('matrix:theme',event=>{ if(event.detail?.theme) setTheme(event.detail.theme); });
+  document.querySelectorAll('[data-mode]').forEach(btn=>btn.addEventListener('click',()=>setMode(btn.dataset.mode)));
+  $('buildManual').addEventListener('click',()=>{
+    const values=Array.from({length:6},(_,i)=>Number(document.querySelector(`[data-line="${i}"]`)?.value||0));
+    if(values.some(v=>!v)){ $('manualError').textContent='六爻尚未輸入完整，請確認初爻至上爻都有選擇。'; return; }
+    startChart(values);
+  });
+  $('clearManual').addEventListener('click',clearManual);
+  $('resetCoins').addEventListener('click',resetCoins);
+  $('throwCoins').addEventListener('click',throwCoins);
+  $('buildCoins').addEventListener('click',()=>startChart(coinResults.map(r=>r.value)));
+  $('backToEdit').addEventListener('click',()=>{ $('castingPanel').scrollIntoView({behavior:'smooth',block:'start'}); });
+  $('newCast').addEventListener('click',resetApp);
+  $('manualPanel').insertAdjacentHTML('beforeend','<div id="manualError" class="coin-status" role="alert"></div>');
+  $('castTime').value=makeLocalDateValue(new Date());
+  initManual();drawCoinList();
+
+  // 基礎完整性檢查：64 卦必須全部且唯一歸入八宮。
+  if(!DATA || DATA.hexagrams?.length!==64 || HEXAGRAM_NAME_BY_BITS.size!==64 || PALACE_MAP.size!==64){
+    $('manualError').textContent='卦象資料檢查未通過，請確認 bagua-data.js 的六十四卦資料。';
+    $('buildManual').disabled=true;$('throwCoins').disabled=true;
+  }
+})();
+</script>
+</body>
+</html>
