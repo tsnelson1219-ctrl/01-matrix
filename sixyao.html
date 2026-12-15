@@ -152,6 +152,9 @@ tbody tr.moving{background:var(--gold-soft)}
 .legend span{display:flex;align-items:center;gap:5px}
 .legend-dot{width:7px;height:7px;border-radius:50%;background:var(--gold)}
 .symbol-reference{padding:14px 16px;}
+.symbol-reference-head-actions{display:flex;align-items:center;gap:9px;flex-shrink:0;}
+.symbol-collapse-btn{width:30px;height:30px;display:grid;place-items:center;border:1px solid var(--line);border-radius:7px;background:var(--bg);color:var(--gold);font-size:17px;line-height:1;padding:0;}
+.symbol-collapse-btn:hover,.symbol-collapse-btn:focus-visible{background:var(--gold-soft);border-color:var(--gold);}
 .symbol-reference-group+.symbol-reference-group{margin-top:13px;padding-top:12px;border-top:1px solid var(--line);}
 .symbol-reference-label{font-size:11px;color:var(--muted);font-weight:700;letter-spacing:1px;margin:0 0 7px;}
 .symbol-reference-grid{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px;}
@@ -235,7 +238,10 @@ tbody tr.moving{background:var(--gold-soft)}
   <section class="panel symbol-reference" id="symbolReference" aria-label="六神六親象意速查">
     <div class="section-head">
       <div class="section-title">六神・六親速查</div>
-      <div class="section-hint">起卦前可先查閱象意</div>
+      <div class="symbol-reference-head-actions">
+        <div class="section-hint">起卦前可先查閱象意</div>
+        <button type="button" class="symbol-collapse-btn" id="toggleSymbolReferenceInfo" aria-controls="symbolReferenceInfo" aria-expanded="true" aria-label="收合速查說明" title="收合速查說明">▾</button>
+      </div>
     </div>
     <div class="symbol-reference-group">
       <div class="symbol-reference-label">六神</div>
@@ -725,6 +731,7 @@ tbody tr.moving{background:var(--gold-soft)}
     $('symbolReference').hidden=false;
     $('resultPlaceholder').hidden=false;
     $('symbolReferenceInfo').innerHTML='<div class="symbol-info-empty">點選六神或六親，即可查閱常見象意、五行定位與生剋關係。</div>';
+    setSymbolReferenceInfoExpanded(true);
     $('symbolReference').querySelectorAll('.symbol-reference-button').forEach(item=>item.setAttribute('aria-pressed','false'));
     $('symbolInfo').innerHTML='<div class="symbol-info-empty">點擊排盤中的六神或六親標籤，下方將顯示其象意、五行定位與生剋關係。</div>';
     $('question').value='';
@@ -754,12 +761,25 @@ tbody tr.moving{background:var(--gold-soft)}
     if(typeof dialog.close==='function') dialog.close();
     else dialog.removeAttribute('open');
   });
+  function setSymbolReferenceInfoExpanded(expanded){
+    const button=$('toggleSymbolReferenceInfo');
+    $('symbolReferenceInfo').hidden=!expanded;
+    button.setAttribute('aria-expanded',String(expanded));
+    button.textContent=expanded?'▾':'▸';
+    const label=expanded?'收合速查說明':'展開速查說明';
+    button.setAttribute('aria-label',label);
+    button.title=label;
+  }
+  $('toggleSymbolReferenceInfo').addEventListener('click',()=>{
+    setSymbolReferenceInfoExpanded($('symbolReferenceInfo').hidden);
+  });
   $('symbolReference').addEventListener('click',event=>{
     const button=event.target.closest('.symbol-reference-button');
     if(!button) return;
     $('symbolReference').querySelectorAll('.symbol-reference-button[aria-pressed="true"]').forEach(item=>item.setAttribute('aria-pressed','false'));
     button.setAttribute('aria-pressed','true');
     renderSymbolInfo(button.dataset.symbolType,button.dataset.symbolKey,null,null,'symbolReferenceInfo',false);
+    setSymbolReferenceInfoExpanded(true);
   });
   $('chartRows').addEventListener('click',event=>{
     const button=event.target.closest('.symbol-button');
