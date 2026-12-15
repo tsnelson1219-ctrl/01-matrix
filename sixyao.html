@@ -33,15 +33,16 @@ button{cursor:pointer}
 button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px solid var(--gold);outline-offset:3px}
 [hidden]{display:none!important}
 .page{width:min(100%,980px);margin:0 auto;padding:0 16px calc(32px + env(safe-area-inset-bottom))}
-.topbar{height:42px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--line);margin:0 -16px;padding:0 16px}
+.topbar{height:34px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--line);margin:0 -16px;padding:0 16px}
 .brand{display:flex;align-items:center;gap:10px;min-width:0}
 .brand-mark{width:30px;height:30px;border:1px solid var(--gold);border-radius:50%;display:grid;place-items:center;color:var(--gold);font-family:serif;font-size:17px}
 .brand-name{font:600 13px/1.2 Georgia,serif;letter-spacing:2.8px;color:var(--gold)}
 .brand-sub{font-size:10px;letter-spacing:1.8px;color:var(--muted);margin-top:3px}
 .theme-btn{width:32px;height:32px;border:1px solid var(--line);border-radius:50%;background:transparent;color:var(--gold);font-size:15px}
-.hero{text-align:center;padding:5px 0 8px}
+.hero{text-align:center;padding:1px 0 5px;position:relative}
+.hero:after{content:"";display:block;width:min(180px,42%);height:9px;margin:3px auto 0;background:linear-gradient(90deg,transparent,var(--line) 18%,var(--gold) 50%,var(--line) 82%,transparent);clip-path:polygon(0 45%,38% 45%,44% 0,50% 65%,56% 0,62% 45%,100% 45%,100% 58%,62% 58%,56% 100%,50% 76%,44% 100%,38% 58%,0 58%);opacity:.8}
 .eyebrow{font:11px Georgia,serif;letter-spacing:3px;color:var(--muted)}
-h1{font-size:20px;letter-spacing:3px;font-weight:500;color:var(--gold);margin:5px 0 0}
+h1{font-size:19px;letter-spacing:2.5px;font-weight:500;color:var(--gold);margin:0}
 .hero-note{font-size:12px;color:var(--muted);margin-top:5px;letter-spacing:1px}
 .panel{background:var(--panel);border:1px solid var(--line);border-radius:13px;padding:16px;margin:0 0 13px;box-shadow:var(--shadow)}
 .section-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:12px}
@@ -158,6 +159,12 @@ tbody tr.static td:nth-child(7),tbody tr.static td:nth-child(8){opacity:.46}
 .symbol-collapse-btn{width:30px;height:30px;display:grid;place-items:center;border:1px solid var(--line);border-radius:7px;background:var(--bg);color:var(--gold);font-size:17px;line-height:1;padding:0;}
 .symbol-collapse-btn:hover,.symbol-collapse-btn:focus-visible{background:var(--gold-soft);border-color:var(--gold);}
 .symbol-reference-group+.symbol-reference-group{margin-top:13px;padding-top:12px;border-top:1px solid var(--line);}
+.symbol-reference-info-wrap{display:grid;gap:12px;margin-top:12px}
+.symbol-reference-info-wrap[hidden]{display:none!important}
+.symbol-reference-info-wrap .symbol-info{margin-top:0}
+.symbol-info-pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:13px}
+.symbol-info-pair .symbol-info{margin-top:0}
+
 .symbol-reference-label{font-size:11px;color:var(--muted);font-weight:700;letter-spacing:1px;margin:0 0 7px;}
 .symbol-reference-grid{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px;}
 .symbol-reference-button{width:100%;min-height:40px;padding:7px 4px;font-size:13px;}
@@ -213,6 +220,7 @@ tbody tr.static td:nth-child(7),tbody tr.static td:nth-child(8){opacity:.46}
   .symbol-reference-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
   .symbol-info-grid{grid-template-columns:1fr}
   .symbol-info-wide{grid-column:auto}
+  .symbol-info-pair{grid-template-columns:1fr}
   .symbol-info-meta{width:100%;margin-left:0}
   .field-grid{grid-template-columns:1fr}
   .yao-list{grid-template-columns:1fr}
@@ -255,6 +263,9 @@ tbody tr.static td:nth-child(7),tbody tr.static td:nth-child(8){opacity:.46}
         <button type="button" class="symbol-button symbol-reference-button" data-symbol-type="spirit" data-symbol-key="白虎" aria-pressed="false">白虎</button>
         <button type="button" class="symbol-button symbol-reference-button" data-symbol-type="spirit" data-symbol-key="玄武" aria-pressed="false">玄武</button>
       </div>
+      <section class="symbol-info" id="symbolSpiritInfo" aria-live="polite">
+        <div class="symbol-info-empty">點選六神，於此查看象意、五行定位與常見取象。</div>
+      </section>
     </div>
     <div class="symbol-reference-group">
       <div class="symbol-reference-label">六親</div>
@@ -265,10 +276,13 @@ tbody tr.static td:nth-child(7),tbody tr.static td:nth-child(8){opacity:.46}
         <button type="button" class="symbol-button symbol-reference-button" data-symbol-type="kin" data-symbol-key="妻財" aria-pressed="false">妻財</button>
         <button type="button" class="symbol-button symbol-reference-button" data-symbol-type="kin" data-symbol-key="官鬼" aria-pressed="false">官鬼</button>
       </div>
+      <section class="symbol-info" id="symbolKinInfo" aria-live="polite">
+        <div class="symbol-info-empty">點選六親，於此查看象意、定位與生剋關係。</div>
+      </section>
     </div>
-    <section class="symbol-info" id="symbolReferenceInfo" aria-live="polite">
-      <div class="symbol-info-empty">點選六神或六親，即可查閱常見象意、五行定位與生剋關係。</div>
-    </section>
+    <div class="symbol-reference-info-wrap" id="symbolReferenceInfo">
+      <span hidden></span>
+    </div>
   </section>
 
   <section class="result-placeholder" id="resultPlaceholder" aria-label="尚未排盤">
@@ -309,9 +323,14 @@ tbody tr.static td:nth-child(7),tbody tr.static td:nth-child(8){opacity:.46}
       <span>旬空、月破標記於納甲地支旁</span>
       <span>點擊六神或六親標籤可查閱象意</span>
     </div>
-    <section class="symbol-info" id="symbolInfo" aria-live="polite">
-      <div class="symbol-info-empty">點擊排盤中的六神或六親標籤，下方將顯示其象意、五行定位與生剋關係。</div>
-    </section>
+    <div class="symbol-info-pair">
+      <section class="symbol-info" id="symbolSpiritResult" aria-live="polite">
+        <div class="symbol-info-empty">點擊排盤中的六神標籤，於此查看六神象意。</div>
+      </section>
+      <section class="symbol-info" id="symbolKinResult" aria-live="polite">
+        <div class="symbol-info-empty">點擊排盤中的六親標籤，於此查看六親象意。</div>
+      </section>
+    </div>
     <div class="disclaimer">本版提供起卦與傳統裝卦資料，不含吉凶判斷、應期推論或 AI 解卦。排盤以京房八宮、京房納甲及本宮五行六親為基準；日柱採午夜 00:00 換日，月建依節氣月。</div>
     <div class="result-actions"><button type="button" class="primary-btn" id="newCast">重新起卦</button></div>
   </section>
@@ -537,7 +556,8 @@ tbody tr.static td:nth-child(7),tbody tr.static td:nth-child(8){opacity:.46}
     if(calendar.monthPo===row.branch) tags.push('<span class="status-tag">月破</span>');
     return `<span class="najia"><strong>${row.stem}${row.branch}</strong><i class="najia-divider" aria-hidden="true"></i><small>${elementText(row.element,row.element)}</small></span>${tags.length?`<span class="status-tags">${tags.join('')}</span>`:''}`;
   }
-  function renderSymbolInfo(type,key,line,partnerKey,targetId='symbolInfo',scroll=true){
+  function renderSymbolInfo(type,key,line,partnerKey,targetId=null,scroll=true){
+    if(!targetId) targetId=type==='spirit'?'symbolSpiritResult':'symbolKinResult';
     const box=$(targetId);
     const isSpirit=type==='spirit';
     const data=isSpirit?SPIRIT_MEANINGS[key]:KIN_MEANINGS[key];
@@ -609,7 +629,8 @@ tbody tr.static td:nth-child(7),tbody tr.static td:nth-child(8){opacity:.46}
       </tr>`);
     }
     $('chartRows').innerHTML=rows.join('');
-    $('symbolInfo').innerHTML='<div class="symbol-info-empty">點擊排盤中的六神或六親標籤，下方將顯示其象意、五行定位與生剋關係。</div>';
+    $('symbolSpiritResult').innerHTML='<div class="symbol-info-empty">點擊排盤中的六神標籤，於此查看六神象意。</div>';
+    $('symbolKinResult').innerHTML='<div class="symbol-info-empty">點擊排盤中的六親標籤，於此查看六親象意。</div>';
     $('symbolReference').hidden=true;
     $('resultPlaceholder').hidden=true;
     $('resultPanel').hidden=false;
@@ -729,7 +750,8 @@ tbody tr.static td:nth-child(7),tbody tr.static td:nth-child(8){opacity:.46}
     $('resultPanel').hidden=true;
     $('symbolReference').hidden=false;
     $('resultPlaceholder').hidden=false;
-    $('symbolReferenceInfo').innerHTML='<div class="symbol-info-empty">點選六神或六親，即可查閱常見象意、五行定位與生剋關係。</div>';
+    $('symbolSpiritInfo').innerHTML='<div class="symbol-info-empty">點選六神，於此查看象意、五行定位與常見取象。</div>';
+    $('symbolKinInfo').innerHTML='<div class="symbol-info-empty">點選六親，於此查看象意、定位與生剋關係。</div>';
     setSymbolReferenceInfoExpanded(true);
     $('symbolReference').querySelectorAll('.symbol-reference-button').forEach(item=>item.setAttribute('aria-pressed','false'));
     $('symbolInfo').innerHTML='<div class="symbol-info-empty">點擊排盤中的六神或六親標籤，下方將顯示其象意、五行定位與生剋關係。</div>';
@@ -777,7 +799,8 @@ tbody tr.static td:nth-child(7),tbody tr.static td:nth-child(8){opacity:.46}
     if(!button) return;
     $('symbolReference').querySelectorAll('.symbol-reference-button[aria-pressed="true"]').forEach(item=>item.setAttribute('aria-pressed','false'));
     button.setAttribute('aria-pressed','true');
-    renderSymbolInfo(button.dataset.symbolType,button.dataset.symbolKey,null,null,'symbolReferenceInfo',false);
+    const targetId=button.dataset.symbolType==='spirit'?'symbolSpiritInfo':'symbolKinInfo';
+    renderSymbolInfo(button.dataset.symbolType,button.dataset.symbolKey,null,null,targetId,false);
     setSymbolReferenceInfoExpanded(true);
   });
   $('chartRows').addEventListener('click',event=>{
@@ -785,7 +808,7 @@ tbody tr.static td:nth-child(7),tbody tr.static td:nth-child(8){opacity:.46}
     if(!button) return;
     $('chartRows').querySelectorAll('.symbol-button[aria-pressed="true"]').forEach(item=>item.setAttribute('aria-pressed','false'));
     button.setAttribute('aria-pressed','true');
-    renderSymbolInfo(button.dataset.symbolType,button.dataset.symbolKey,button.dataset.symbolLine,button.dataset.symbolPartner);
+    renderSymbolInfo(button.dataset.symbolType,button.dataset.symbolKey,button.dataset.symbolLine,button.dataset.symbolPartner,button.dataset.symbolType==='spirit'?'symbolSpiritResult':'symbolKinResult');
   });
   $('themeBtn').addEventListener('click',()=>setTheme(document.body.classList.contains('light')?'dark':'light'));
   window.addEventListener('matrix:theme',event=>{ if(event.detail?.theme) setTheme(event.detail.theme); });
