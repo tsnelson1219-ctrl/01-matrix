@@ -790,7 +790,7 @@ tbody tr.static td:nth-child(7),tbody tr.static td:nth-child(8){opacity:.46}
     button.title=label;
   }
   $('toggleSymbolReferenceInfo').addEventListener('click',()=>{
-    setSymbolReferenceInfoExpanded($('symbolReferenceInfo').hidden);
+    setSymbolReferenceInfoExpanded(!$('symbolSpiritInfo').hidden);
   });
   $('symbolReference').addEventListener('click',event=>{
     const button=event.target.closest('.symbol-reference-button');
