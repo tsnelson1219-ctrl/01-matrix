@@ -118,6 +118,7 @@ th,td{padding:10px 8px;text-align:center;border-bottom:1px solid var(--line);whi
 th{background:var(--panel2);color:var(--muted);font-weight:600}
 tbody tr:last-child td{border-bottom:0}
 tbody tr.moving{background:var(--gold-soft)}
+tbody tr.static td:nth-child(7),tbody tr.static td:nth-child(8){opacity:.46}
 .position{color:var(--muted);text-align:left;padding-left:12px}
 .position strong{display:block;color:var(--gold);font-size:12px}
 .position small{font-size:10px}
@@ -491,7 +492,8 @@ tbody tr.moving{background:var(--gold-soft)}
   function getCalendar(date){
     if(typeof Lunar==='undefined' || typeof Lunar.fromDate!=='function') throw new Error('曆法資料未載入，請確認 lunar.min.js');
     const lunar=Lunar.fromDate(date);
-    const dayGanzhi=lunar.getDayInGanZhi();
+    // Exact2 明確採午夜 00:00 換日，不在 23:00 子初提前換日。
+    const dayGanzhi=lunar.getDayInGanZhiExact2();
     const dayGan=dayGanzhi[0],dayZhi=dayGanzhi[1];
     const monthZhi=lunar.getMonthZhiExact();
     const cycle=[];
@@ -570,8 +572,6 @@ tbody tr.moving{background:var(--gold-soft)}
   function renderChart(values,question,date){
     const calendar=getCalendar(date);
     const chart=makeHexagram(values);
-    const mainHex=DATA.hexagrams.find(h=>h[0]===chart.mainName);
-    const changedHex=DATA.hexagrams.find(h=>h[0]===chart.changedName);
     const palaceLabel=`${chart.palace.palace}宮・${chart.palace.element}・${chart.palace.position}卦`;
     $('resultQuestion').textContent=question.trim() || '未填寫占問事項';
     $('mainHexName').textContent=chart.mainName;
@@ -595,8 +595,7 @@ tbody tr.moving{background:var(--gold-soft)}
       const position=i===chart.palace.shi?'世':i===chart.palace.ying?'應':'';
       const movement=chart.values[i]===6||chart.values[i]===9;
       const spirit=SIX_SPIRITS[(spiritStart+i)%6];
-      const hiddenText=hidden?`<strong>${hidden.kin}</strong><br>${hidden.stem}${hidden.branch}${hidden.element}`:'—';
-      rows.push(`<tr class="${movement?'moving':''}">
+      rows.push(`<tr class="${movement?'moving':'static'}">
         <td class="position"><strong>${['初','二','三','四','五','上'][i]}爻</strong><small>${chart.values[i]} · ${chart.values[i]===6?'老陰':chart.values[i]===7?'少陽':chart.values[i]===8?'少陰':'老陽'}</small></td>
         <td class="spirit"><button type="button" class="symbol-button" data-symbol-type="spirit" data-symbol-key="${spirit}" data-symbol-line="${i+1}" data-symbol-partner="${main.kin}" aria-pressed="false">${spirit}</button></td>
         <td class="fushen">${hidden?'<button type="button" class="symbol-button" data-symbol-type="kin" data-symbol-key="'+hidden.kin+'" data-symbol-line="'+(i+1)+'" data-symbol-partner="'+spirit+'" aria-pressed="false">伏・'+hidden.kin+'</button><br><span class="fushen-meta">'+hidden.stem+hidden.branch+'<i class="najia-divider" aria-hidden="true"></i>'+elementText(hidden.element,hidden.element)+'</span>':'—'}</td>
@@ -671,7 +670,6 @@ tbody tr.moving{background:var(--gold-soft)}
     drawCoinList(index);
     window.setTimeout(()=>{isThrowing=false;drawCoinList();},620);
   }
-  function showError(message){ $('coinStatus').textContent=message; $('manualError').textContent=message; }
   function clearManual(){ document.querySelectorAll('[data-line]').forEach(el=>el.value=''); $('manualError').textContent=''; }
   const CAST_HISTORY_KEY='matrix-sixyao-history-v1';
   function readCastHistory(){
