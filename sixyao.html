@@ -14,6 +14,7 @@
   --gold:#d4a75b;--gold-soft:rgba(212,167,91,.13);--line:rgba(212,167,91,.24);
   --green:#7aab8a;--red:#c06060;--shadow:0 12px 36px rgba(0,0,0,.22);
   --wood:#79a77d;--fire:#ca7770;--earth:#c1a064;--metal:#b9bdc1;--water:#78a8c7;
+  --symbol-ink:#4fac8d;--symbol-line:rgba(79,172,141,.55);--symbol-bg:rgba(79,172,141,.13);--symbol-active:rgba(79,172,141,.26);
 }
 body.light{
   color-scheme:light;
@@ -21,6 +22,7 @@ body.light{
   --gold:#80551e;--gold-soft:rgba(128,85,30,.10);--line:rgba(128,85,30,.25);
   --green:#3d7a52;--red:#9a3030;--shadow:0 12px 30px rgba(75,53,20,.08);
   --wood:#39784b;--fire:#a64d4d;--earth:#8c6d31;--metal:#60666b;--water:#315d82;
+  --symbol-ink:#80551e;--symbol-line:rgba(128,85,30,.48);--symbol-bg:rgba(128,85,30,.09);--symbol-active:rgba(128,85,30,.19);
 }
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html{min-height:100%;background:var(--bg)}
@@ -89,6 +91,11 @@ h1{font-size:25px;letter-spacing:5px;font-weight:500;color:var(--gold);margin:5p
 .manual-guide ol{margin:0;padding-left:20px}
 .manual-guide li+li{margin-top:3px}
 .result-section{scroll-margin-top:10px}
+.result-placeholder{min-height:210px;border:4px double var(--line);border-radius:13px;background:var(--panel);margin:0 0 13px;display:flex;align-items:center;justify-content:center;text-align:center;padding:28px 18px;}
+.placeholder-inner{max-width:360px}
+.placeholder-symbol{font-size:32px;color:var(--muted);line-height:1;margin-bottom:10px;opacity:.65}
+.placeholder-title{font-size:18px;letter-spacing:3px;color:var(--gold);font-weight:600}
+.placeholder-note{font-size:12px;color:var(--muted);margin-top:7px;line-height:1.8}
 .result-header{text-align:center;padding:6px 0 12px}
 .result-kicker{font-size:11px;color:var(--muted);letter-spacing:2px}
 .result-title{font-size:27px;letter-spacing:3px;color:var(--gold);font-weight:600;margin:2px 0}
@@ -116,6 +123,11 @@ tbody tr.moving{background:var(--gold-soft)}
 .position small{font-size:10px}
 .spirit{font-weight:700;color:var(--gold)}
 .kin{font-weight:600}
+.symbol-button{appearance:none;border:1px solid var(--symbol-line);border-radius:6px;background:var(--symbol-bg);color:var(--symbol-ink);font-size:12px;font-weight:700;line-height:1.35;padding:5px 8px;min-height:29px;white-space:nowrap;cursor:pointer;transition:background .18s ease,border-color .18s ease,transform .18s ease;}
+.symbol-button:hover,.symbol-button:focus-visible{background:var(--symbol-active);border-color:var(--symbol-ink)}
+.symbol-button:active{transform:translateY(1px)}
+.symbol-button[aria-pressed="true"]{background:var(--symbol-active);border:2px solid var(--symbol-ink);padding:4px 7px;box-shadow:0 0 0 2px var(--symbol-bg)}
+.fushen .symbol-button{font-size:11px;padding:3px 6px;min-height:25px;margin-bottom:2px;}
 .element-wood{color:var(--wood)}.element-fire{color:var(--fire)}.element-earth{color:var(--earth)}.element-metal{color:var(--metal)}.element-water{color:var(--water)}
 .najia{font-variant-numeric:tabular-nums}
 .najia strong{font-size:13px}
@@ -133,12 +145,46 @@ tbody tr.moving{background:var(--gold-soft)}
 .legend{display:flex;flex-wrap:wrap;gap:8px 15px;margin-top:12px;font-size:10px;color:var(--muted)}
 .legend span{display:flex;align-items:center;gap:5px}
 .legend-dot{width:7px;height:7px;border-radius:50%;background:var(--gold)}
+.symbol-info{margin-top:13px;padding:15px;border:1px solid var(--symbol-line);border-radius:10px;background:var(--symbol-bg);}
+.symbol-info-empty{text-align:center;color:var(--muted);font-size:12px;padding:10px 4px;}
+.symbol-info-head{display:flex;align-items:center;gap:9px;flex-wrap:wrap;margin-bottom:12px;}
+.symbol-info-kind{font-size:10px;letter-spacing:1px;color:var(--symbol-ink);border:1px solid var(--symbol-line);border-radius:20px;padding:3px 8px;}
+.symbol-info-title{font-size:18px;color:var(--gold);font-weight:700;margin:0;}
+.symbol-info-meta{font-size:11px;color:var(--muted);margin-left:auto;}
+.symbol-info-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;}
+.symbol-info-card{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:11px;min-width:0;}
+.symbol-info-card h4{font-size:12px;color:var(--gold);margin:0 0 6px;}
+.symbol-info-card p{font-size:12px;line-height:1.75;color:var(--ink);margin:0;}
+.symbol-tags{display:flex;flex-wrap:wrap;gap:5px;}
+.symbol-tag{font-size:11px;color:var(--symbol-ink);background:var(--symbol-bg);border:1px solid var(--symbol-line);border-radius:20px;padding:3px 7px;}
+.symbol-info-wide{grid-column:1/-1;}
+.symbol-chain{font-size:12px;color:var(--ink);line-height:1.9;}
+.symbol-chain strong{color:var(--symbol-ink);}
 .disclaimer{margin-top:13px;padding:10px 12px;border-left:2px solid var(--gold);background:var(--gold-soft);font-size:11px;color:var(--muted);line-height:1.7}
 .result-actions{display:flex;gap:9px;margin-top:13px}
 .result-actions button{flex:1}
+.coin-preflight-btn{width:100%;min-height:43px;border:1px solid var(--symbol-line);border-radius:8px;background:var(--symbol-bg);color:var(--symbol-ink);font-weight:700;letter-spacing:.5px;padding:9px 12px;margin:2px 0 9px;}
+.coin-controls .preflight-throw{flex:1;}
+.preflight-dialog{width:min(560px,calc(100% - 28px));max-height:min(85dvh,760px);overflow:auto;border:1px solid var(--line);border-radius:14px;padding:0;background:var(--panel);color:var(--ink);box-shadow:0 20px 65px rgba(0,0,0,.45);}
+.preflight-dialog::backdrop{background:rgba(0,0,0,.68);backdrop-filter:blur(3px)}
+.preflight-head{padding:19px 20px 12px;border-bottom:1px solid var(--line);}
+.preflight-kicker{font-size:10px;letter-spacing:2px;color:var(--muted)}
+.preflight-title{font-size:21px;letter-spacing:2px;color:var(--gold);font-weight:700;margin:4px 0 0}
+.preflight-body{padding:14px 20px 8px;}
+.preflight-item{padding:10px 0;border-bottom:1px solid var(--line);}
+.preflight-item:last-of-type{border-bottom:0}
+.preflight-item strong{display:block;font-size:13px;color:var(--symbol-ink);margin-bottom:3px;}
+.preflight-item p{font-size:12px;color:var(--ink);line-height:1.8;margin:0;}
+.preflight-footnote{font-size:11px;color:var(--muted);line-height:1.7;margin:8px 0 0;padding:10px;border-radius:7px;background:var(--gold-soft)}
+.preflight-actions{display:flex;gap:9px;padding:12px 20px 18px;}
+.preflight-actions button{flex:1;}
 .empty-note{text-align:center;color:var(--muted);font-size:12px;padding:12px}
 @media(max-width:620px){
   .page{padding-left:12px;padding-right:12px}
+  .result-placeholder{min-height:165px}
+  .symbol-info-grid{grid-template-columns:1fr}
+  .symbol-info-wide{grid-column:auto}
+  .symbol-info-meta{width:100%;margin-left:0}
   .field-grid{grid-template-columns:1fr}
   .yao-list{grid-template-columns:1fr}
   .yao-input-row{grid-template-columns:88px minmax(0,1fr)}
@@ -160,6 +206,51 @@ tbody tr.moving{background:var(--gold-soft)}
 
   <section class="hero">
     <h1>六爻排盤</h1>
+  </section>
+
+  <section class="result-placeholder" id="resultPlaceholder" aria-label="尚未排盤">
+    <div class="placeholder-inner">
+      <div class="placeholder-symbol">☯</div>
+      <div class="placeholder-title">尚未排盤</div>
+      <div class="placeholder-note">完成六次起卦後，卦象與納甲資料將顯示於此區域。</div>
+    </div>
+  </section>
+
+  <section class="panel result-section" id="resultPanel" hidden>
+    <div class="result-header">
+      <div class="result-kicker">CASTING RESULT</div>
+      <div class="result-title">六爻排盤</div>
+      <div class="result-subtitle" id="resultQuestion">—</div>
+    </div>
+    <div class="result-pair">
+      <div class="hex-card">
+        <div class="hex-card-label">本卦</div><div class="hex-card-name" id="mainHexName">—</div><div class="hex-card-meta" id="mainHexMeta">—</div>
+        <div class="trigram-pair" id="mainTrigrams"></div>
+      </div>
+      <div class="hex-card changed">
+        <div class="hex-card-label">之卦</div><div class="hex-card-name" id="changedHexName">—</div><div class="hex-card-meta" id="changedHexMeta">—</div>
+        <div class="trigram-pair" id="changedTrigrams"></div>
+      </div>
+    </div>
+    <div class="meta-strip" id="calendarMeta"></div>
+    <div class="section-head" style="margin-top:17px"><div class="section-title">納甲排盤</div><div class="section-hint" id="movingSummary">—</div></div>
+    <div class="table-scroll" tabindex="0" aria-label="六爻排盤表，可左右滑動">
+      <table>
+        <thead><tr><th>爻位</th><th>六神</th><th>伏神</th><th>本卦六親</th><th>本卦納甲</th><th>本卦</th><th>之卦納甲</th><th>變爻六親</th><th>之卦</th></tr></thead>
+        <tbody id="chartRows"></tbody>
+      </table>
+    </div>
+    <div class="legend">
+      <span><i class="legend-dot"></i> 世爻／應爻以標籤標示</span>
+      <span><i class="legend-dot" style="background:var(--red)"></i> 動爻</span>
+      <span>旬空、月破標記於納甲地支旁</span>
+      <span>點擊六神或六親標籤可查閱象意</span>
+    </div>
+    <section class="symbol-info" id="symbolInfo" aria-live="polite">
+      <div class="symbol-info-empty">點擊排盤中的六神或六親標籤，下方將顯示其象意、五行定位與生剋關係。</div>
+    </section>
+    <div class="disclaimer">本版提供起卦與傳統裝卦資料，不含吉凶判斷、應期推論或 AI 解卦。排盤以京房八宮、京房納甲及本宮五行六親為基準；日柱採午夜 00:00 換日，月建依節氣月。</div>
+    <div class="result-actions"><button type="button" class="primary-btn" id="newCast">重新起卦</button></div>
   </section>
 
   <section class="panel" id="castingPanel">
@@ -192,8 +283,9 @@ tbody tr.moving{background:var(--gold-soft)}
       <div class="section-head"><div class="section-title">三錢起卦</div><div class="section-hint" id="coinCount">已完成 0 / 6 爻</div></div>
       <div class="coin-progress"><div class="coin-progress-fill" id="coinProgress"></div></div>
       <div class="coin-list" id="coinList"></div>
-      <div class="coin-controls"><button type="button" class="secondary-btn" id="resetCoins">重新起卦</button><button type="button" class="primary-btn" id="throwCoins">擲出初爻</button></div>
-      <div class="coin-status" id="coinStatus" aria-live="polite">按下擲幣後，系統會隨機產生三枚銅錢結果。</div>
+      <button type="button" class="coin-preflight-btn" id="preflightOpen">起卦前須知・開始前先確認</button>
+      <div class="coin-controls"><button type="button" class="secondary-btn" id="resetCoins">重新起卦</button><button type="button" class="primary-btn preflight-throw" id="throwCoins" hidden>擲出初爻</button></div>
+      <div class="coin-status" id="coinStatus" aria-live="polite">請先閱讀卜卦須知；確認後即可開始擲出初爻。</div>
       <div class="form-actions" id="coinBuildRow" hidden><button type="button" class="primary-btn" id="buildCoins">完成起卦並排盤</button></div>
       <div class="hint">系統會替三枚虛擬銅錢產生隨機正反面，每按一次完成一爻；從初爻開始，依序擲滿六次。</div>
     </div>
@@ -209,39 +301,27 @@ tbody tr.moving{background:var(--gold-soft)}
     </details>
   </section>
 
-  <section class="panel result-section" id="resultPanel" hidden>
-    <div class="result-header">
-      <div class="result-kicker">CASTING RESULT</div>
-      <div class="result-title">六爻排盤</div>
-      <div class="result-subtitle" id="resultQuestion">—</div>
-    </div>
-    <div class="result-pair">
-      <div class="hex-card">
-        <div class="hex-card-label">本卦</div><div class="hex-card-name" id="mainHexName">—</div><div class="hex-card-meta" id="mainHexMeta">—</div>
-        <div class="trigram-pair" id="mainTrigrams"></div>
-      </div>
-      <div class="hex-card changed">
-        <div class="hex-card-label">之卦</div><div class="hex-card-name" id="changedHexName">—</div><div class="hex-card-meta" id="changedHexMeta">—</div>
-        <div class="trigram-pair" id="changedTrigrams"></div>
-      </div>
-    </div>
-    <div class="meta-strip" id="calendarMeta"></div>
-    <div class="section-head" style="margin-top:17px"><div class="section-title">納甲排盤</div><div class="section-hint" id="movingSummary">—</div></div>
-    <div class="table-scroll" tabindex="0" aria-label="六爻排盤表，可左右滑動">
-      <table>
-        <thead><tr><th>爻位</th><th>六神</th><th>伏神</th><th>本卦六親</th><th>本卦納甲</th><th>本卦</th><th>之卦納甲</th><th>變爻六親</th><th>之卦</th></tr></thead>
-        <tbody id="chartRows"></tbody>
-      </table>
-    </div>
-    <div class="legend">
-      <span><i class="legend-dot"></i> 世爻／應爻以標籤標示</span>
-      <span><i class="legend-dot" style="background:var(--red)"></i> 動爻</span>
-      <span>旬空、月破標記於納甲地支旁</span>
-    </div>
-    <div class="disclaimer">本版提供起卦與傳統裝卦資料，不含吉凶判斷、應期推論或 AI 解卦。排盤以京房八宮、京房納甲及本宮五行六親為基準；日柱採午夜 00:00 換日，月建依節氣月。</div>
-    <div class="result-actions"><button type="button" class="primary-btn" id="newCast">重新起卦</button></div>
-  </section>
+
 </div>
+
+<dialog class="preflight-dialog" id="preflightDialog" aria-labelledby="preflightTitle">
+  <div class="preflight-head">
+    <div class="preflight-kicker">BEFORE CASTING</div>
+    <h2 class="preflight-title" id="preflightTitle">卜卦前須知</h2>
+  </div>
+  <div class="preflight-body">
+    <div class="preflight-item"><strong>不動不占</strong><p>有真實發展、變化或待決的事情再起卦，不把起卦當成無事時反覆試驗的遊戲。這裡取「先有事、再觀其變」的提醒義。</p></div>
+    <div class="preflight-item"><strong>不疑不占</strong><p>先自行思考、蒐集資料；若常理與現有資訊已足以判斷，就不必起卦。真正遇到尚未能確定的疑問，再以卦作為整理思路的參考。</p></div>
+    <div class="preflight-item"><strong>一事一占</strong><p>一次只問一件明確的事。把時間、對象與要判斷的事情說清楚，不把多個問題混在同一卦裡。</p></div>
+    <div class="preflight-item"><strong>心念純粹、專注當下</strong><p>起卦前先安定心緒，將問題在心中確認一次；不預設答案，也不刻意追求想要的結果。六次擲幣期間保持同一個問題，不中途換題。</p></div>
+    <div class="preflight-item"><strong>得卦後不因不合預期而重問</strong><p>記下原始問題與起卦時間，先完整保留這一卦。若事況有新的實質變化，再以新問題重新起卦。</p></div>
+    <p class="preflight-footnote">「不動不占」在梅花易數有特定的觀變起卦語境；此處作為起卦前的提醒，不把梅花易數的起卦規則混入本頁三枚銅錢六爻法。</p>
+  </div>
+  <div class="preflight-actions">
+    <button type="button" class="secondary-btn" id="preflightCancel">稍後再卜</button>
+    <button type="button" class="primary-btn" id="preflightConfirm">我已了解，開始起卦</button>
+  </div>
+</dialog>
 
 <script>
 (() => {
@@ -258,6 +338,23 @@ tbody tr.moving{background:var(--gold-soft)}
   const RELATIVES = ['父母','兄弟','子孫','妻財','官鬼'];
   const SIX_SPIRITS = ['青龍','朱雀','勾陳','螣蛇','白虎','玄武'];
   const SPIRIT_START = {甲:0,乙:0,丙:1,丁:1,戊:2,己:3,庚:4,辛:4,壬:5,癸:5};
+  const SPIRIT_MEANINGS = {
+    青龍:{element:'木',direction:'東方',keywords:['喜慶','禮儀','正直','文雅','財喜','宴樂'],positive:'常用來聯想喜事、禮遇、光明正當、財帛與人際和悅。',caution:'失衡時也可聯想到鋪張、沉溺宴樂、表面風光或享樂耗財。'},
+    朱雀:{element:'火',direction:'南方',keywords:['言語','消息','文書','聲名','傳播','辯論','口舌'],positive:'可聯想到溝通、消息傳遞、公開表達、文書往來與聲名。',caution:'失衡時容易呈現爭辯、口舌、喧鬧、傳言或文書爭議。'},
+    勾陳:{element:'土',direction:'中宮・陽土',keywords:['田土','房產','牽連','遲滯','拘束','舊事','穩固'],positive:'可聯想到土地房產、基礎穩固、按部就班、持續性與既有制度。',caution:'失衡時容易呈現拖延、牽扯、程序卡住、舊事未了或難以脫身。'},
+    螣蛇:{element:'土',direction:'中宮・陰土',keywords:['驚疑','虛驚','疑慮','反覆','纏繞','夢寐','變幻'],positive:'可聯想到敏感、細察、機警、應變與察覺不易看見的細節。',caution:'失衡時容易呈現多疑、虛驚、反覆、焦慮、糾結或資訊不明。'},
+    白虎:{element:'金',direction:'西方',keywords:['威嚴','果斷','急迫','刑傷','傷病','衝突','損耗'],positive:'可聯想到威勢、紀律、果決、執行力、處理棘手問題的魄力。',caution:'失衡時常聯想到急迫、衝突、傷損、病痛、壓迫或強硬手段。'},
+    玄武:{element:'水',direction:'北方',keywords:['隱密','暗中','隱藏','盜失','私情','欺瞞','智謀'],positive:'可聯想到深思、隱忍、策略、幕後協助與尚未公開的資訊。',caution:'失衡時容易呈現隱瞞、失竊、欺詐、曖昧、資訊不透明或暗中牽動。'}
+  };
+  const KIN_MEANINGS = {
+    父母:{relation:'生我者',keywords:['父母長輩','師長主管','文書契約','證照學歷','房屋土地','車輛器物','保護與依據'],scope:'長輩、父母、師長、上級；文件、合約、證照、考試、消息；房屋、土地、車輛及承載、保護之物。',positive:'問學業、文書、契約、房產或長輩時，父母爻可能就是所問的核心對象。',caution:'在五行關係中，父母爻剋子孫；具體是否形成阻礙，仍要看旺衰、動靜與所問事項。'},
+    兄弟:{relation:'同我者',keywords:['手足同輩','朋友同事','夥伴同業','競爭者','分工合作','成本耗費'],scope:'兄弟手足、朋友同僚、同業夥伴、合作對象，也可代表競爭者、分利者或共同承擔的人。',positive:'問同輩關係、合作、團隊或競爭時，兄弟爻可作為主要觀察對象。',caution:'在五行關係中，兄弟爻剋妻財；問財務時可留意成本、分利與資源競爭，但不能單憑兄弟爻就斷破財。'},
+    子孫:{relation:'我生者',keywords:['子女晚輩','下屬後輩','醫藥解厄','休閒娛樂','創作產出','生財源頭'],scope:'子女、晚輩、下屬、學生、寵物；醫藥、解厄、休閒、娛樂、創作與產出，也常被稱為福神。',positive:'問子女、晚輩、療癒、休閒、創作或產出時，子孫爻可能是所問的核心。',caution:'在五行關係中，子孫爻剋官鬼；問職位、考績或制度責任時，需留意它與官鬼的制約關係。'},
+    妻財:{relation:'我剋者',keywords:['金錢資產','貨物物資','收益報酬','資源供給','交易經營','男問伴侶'],scope:'金錢、資產、貨物、報酬、利潤、生活資源與可掌握的物資；傳統婚占中也作為男性問婚的伴侶象。',positive:'問求財、交易、收入、資產或男性婚姻對象時，妻財爻可能是主要用神。',caution:'在五行關係中，妻財爻剋父母；問學業、文書、證照或長輩時，需留意資源與文書責任之間的制約。'},
+    官鬼:{relation:'剋我者',keywords:['職位權責','規則制度','主管公權','壓力責任','官非訴訟','病症憂患','女問伴侶'],scope:'職位、權責、法規、制度、官方機構、主管；也代表壓力、責任、官非、疾病或困擾。傳統婚占中亦作為女性問婚的伴侶象。',positive:'問工作職位、升遷、權責、制度或女性婚姻對象時，官鬼爻可能是所問的核心。',caution:'官鬼剋兄弟；問健康或壓力時可留意其狀態，但六爻象意不能取代現實專業判斷。'}
+  };
+  const KIN_GENERATES = '父母 → 兄弟 → 子孫 → 妻財 → 官鬼 → 父母';
+  const KIN_CONTROLS = '父母 → 子孫 → 官鬼 → 兄弟 → 妻財 → 父母';
   const NAJIA = {
     乾:{innerStem:'甲',outerStem:'壬',inner:['子','寅','辰'],outer:['午','申','戌']},
     坎:{innerStem:'戊',outerStem:'戊',inner:['寅','辰','午'],outer:['申','戌','子']},
@@ -366,6 +463,38 @@ tbody tr.moving{background:var(--gold-soft)}
     if(calendar.monthPo===row.branch) tags.push('<span class="status-tag">月破</span>');
     return `<span class="najia"><strong>${row.stem}${row.branch}</strong><small>${elementText(row.element,row.element)}</small></span>${tags.length?`<span class="status-tags">${tags.join('')}</span>`:''}`;
   }
+  function renderSymbolInfo(type,key,line,partnerKey){
+    const box=$('symbolInfo');
+    const isSpirit=type==='spirit';
+    const data=isSpirit?SPIRIT_MEANINGS[key]:KIN_MEANINGS[key];
+    if(!data) return;
+    const tags=data.keywords.map(word=>`<span class="symbol-tag">${word}</span>`).join('');
+    const partnerType=isSpirit?'六親':'六神';
+    const partnerData=isSpirit?KIN_MEANINGS[partnerKey]:SPIRIT_MEANINGS[partnerKey];
+    const partnerName=partnerKey||'';
+    const combo=partnerData
+      ? `<div class="symbol-info-card symbol-info-wide"><h4>同爻合看｜第 ${line} 爻：${isSpirit?key+' × '+partnerName:partnerName+' × '+key}</h4><p>六神偏向描述事態呈現的氣氛與方式；六親偏向指出所涉的人、事、物類別。本爻可同時參考「${key}」的象意與「${partnerName}」的事類，但仍須結合本卦世應、用神、日月旺衰、動靜及生剋，不以單一標籤直接定吉凶。</p></div>`
+      : '';
+    const relationBlock=isSpirit
+      ? `<div class="symbol-info-card"><h4>定位</h4><p>${data.direction}・五行屬${data.element}。六神依起卦日干從初爻起排，提供事態氣氛與表現方式的輔助取象。</p></div>`
+      : `<div class="symbol-info-card"><h4>六親定位</h4><p>${data.relation}。以本卦卦宮五行作為「我」，比較各爻地支五行的生剋關係來定六親。</p></div>`;
+    box.innerHTML=`
+      <div class="symbol-info-head">
+        <span class="symbol-info-kind">${isSpirit?'六神象意':'六親象意'}</span>
+        <h3 class="symbol-info-title">${key}</h3>
+        <span class="symbol-info-meta">第 ${line} 爻・${partnerType}：${partnerName}</span>
+      </div>
+      <div class="symbol-info-grid">
+        <div class="symbol-info-card"><h4>常見象意</h4><div class="symbol-tags">${tags}</div></div>
+        ${relationBlock}
+        <div class="symbol-info-card"><h4>正向表現</h4><p>${isSpirit?data.positive:data.scope+' '+data.positive}</p></div>
+        <div class="symbol-info-card"><h4>需留意的面向</h4><p>${data.caution}</p></div>
+        ${!isSpirit?`<div class="symbol-info-card symbol-info-wide"><h4>六親相生環</h4><div class="symbol-chain">${KIN_GENERATES.replaceAll(key,`<strong>${key}</strong>`)}</div><h4 style="margin-top:8px">六親相剋環</h4><div class="symbol-chain">${KIN_CONTROLS.replaceAll(key,`<strong>${key}</strong>`)}</div></div>`:''}
+        ${combo}
+      </div>`;
+    box.scrollIntoView({behavior:'smooth',block:'nearest'});
+  }
+
   function renderChart(values,question,date){
     const calendar=getCalendar(date);
     const chart=makeHexagram(values);
@@ -399,17 +528,19 @@ tbody tr.moving{background:var(--gold-soft)}
       const hiddenText=hidden?`<strong>${hidden.kin}</strong><br>${hidden.stem}${hidden.branch}${hidden.element}`:'—';
       rows.push(`<tr class="${movement?'moving':''}">
         <td class="position"><strong>${['初','二','三','四','五','上'][i]}爻</strong><small>${chart.values[i]} · ${chart.values[i]===6?'老陰':chart.values[i]===7?'少陽':chart.values[i]===8?'少陰':'老陽'}</small></td>
-        <td class="spirit">${spirit}</td>
-        <td class="fushen">${hiddenText}</td>
-        <td class="kin">${main.kin}</td>
+        <td class="spirit"><button type="button" class="symbol-button" data-symbol-type="spirit" data-symbol-key="${spirit}" data-symbol-line="${i+1}" data-symbol-partner="${main.kin}" aria-pressed="false">${spirit}</button></td>
+        <td class="fushen">${hidden?'<button type="button" class="symbol-button" data-symbol-type="kin" data-symbol-key="'+hidden.kin+'" data-symbol-line="'+(i+1)+'" data-symbol-partner="'+spirit+'" aria-pressed="false">伏・'+hidden.kin+'</button><br>'+hidden.stem+hidden.branch+hidden.element:'—'}</td>
+        <td class="kin"><button type="button" class="symbol-button" data-symbol-type="kin" data-symbol-key="${main.kin}" data-symbol-line="${i+1}" data-symbol-partner="${spirit}" aria-pressed="false">${main.kin}</button></td>
         <td>${najiaMarkup(main,calendar)}</td>
         <td>${lineMarkup(!!chart.lines[i])}${position?`<span class="shiying">${position}</span>`:''}${movement?'<span class="change-mark">動</span>':''}</td>
         <td>${najiaMarkup(next,calendar)}</td>
-        <td class="kin">${next.kin}</td>
+        <td class="kin"><button type="button" class="symbol-button" data-symbol-type="kin" data-symbol-key="${next.kin}" data-symbol-line="${i+1}" data-symbol-partner="${spirit}" aria-pressed="false">${next.kin}</button></td>
         <td>${lineMarkup(!!chart.changedLines[i])}</td>
       </tr>`);
     }
     $('chartRows').innerHTML=rows.join('');
+    $('symbolInfo').innerHTML='<div class="symbol-info-empty">點擊排盤中的六神或六親標籤，下方將顯示其象意、五行定位與生剋關係。</div>';
+    $('resultPlaceholder').hidden=true;
     $('resultPanel').hidden=false;
     $('resultPanel').scrollIntoView({behavior:'smooth',block:'start'});
   }
@@ -430,6 +561,7 @@ tbody tr.moving{background:var(--gold-soft)}
   }
   const coinResults=Array(6).fill(null);
   let isThrowing=false;
+  let hasConfirmedPreflight=false;
   function drawCoinList(animateIndex=-1){
     $('coinList').innerHTML=Array.from({length:6},(_,n)=>{
       const i=5-n,r=coinResults[i],current=coinResults.findIndex(v=>v===null);
@@ -445,9 +577,15 @@ tbody tr.moving{background:var(--gold-soft)}
     $('throwCoins').textContent=done?'六爻已完成':`擲出${['初','二','三','四','五','上'][count]}爻`;
     $('coinBuildRow').hidden=!done;
   }
-  function resetCoins(){ coinResults.fill(null); isThrowing=false; $('coinStatus').textContent='按下擲幣後，系統會隨機產生三枚銅錢結果。'; drawCoinList(); }
+  function resetCoins(){
+    coinResults.fill(null); isThrowing=false;hasConfirmedPreflight=false;
+    $('throwCoins').hidden=true;
+    $('preflightOpen').textContent='起卦前須知・開始前先確認';
+    $('coinStatus').textContent='請先閱讀卜卦須知；確認後即可開始擲出初爻。';
+    drawCoinList();
+  }
   function throwCoins(){
-    if(isThrowing) return;
+    if(!hasConfirmedPreflight || isThrowing) return;
     const index=coinResults.findIndex(v=>v===null);
     if(index<0) return;
     if(!window.crypto?.getRandomValues){ $('coinStatus').textContent='此瀏覽環境不支援安全亂數，請改用 HTTPS 或 localhost。'; return; }
@@ -478,12 +616,42 @@ tbody tr.moving{background:var(--gold-soft)}
   }
   function resetApp(){
     $('resultPanel').hidden=true;
+    $('resultPlaceholder').hidden=false;
+    $('symbolInfo').innerHTML='<div class="symbol-info-empty">點擊排盤中的六神或六親標籤，下方將顯示其象意、五行定位與生剋關係。</div>';
     $('question').value='';
     $('castTime').value=makeLocalDateValue(new Date());
     clearManual();resetCoins();setMode('coin');
     $('castingPanel').scrollIntoView({behavior:'smooth',block:'start'});
   }
   function setTheme(theme){ document.body.classList.toggle('light',theme==='light'); }
+  $('preflightOpen').addEventListener('click',()=>{
+    const dialog=$('preflightDialog');
+    if(typeof dialog.showModal==='function') dialog.showModal();
+    else dialog.setAttribute('open','');
+  });
+  $('preflightCancel').addEventListener('click',()=>{
+    const dialog=$('preflightDialog');
+    if(typeof dialog.close==='function') dialog.close();
+    else dialog.removeAttribute('open');
+  });
+  $('preflightConfirm').addEventListener('click',()=>{
+    hasConfirmedPreflight=true;
+    $('throwCoins').hidden=false;
+    $('throwCoins').disabled=false;
+    $('throwCoins').textContent='擲出初爻';
+    $('preflightOpen').textContent='已閱讀卜卦須知 ✓（可再次查看）';
+    $('coinStatus').textContent='已完成起卦前確認。請專注原先設定的問題，再擲出初爻。';
+    const dialog=$('preflightDialog');
+    if(typeof dialog.close==='function') dialog.close();
+    else dialog.removeAttribute('open');
+  });
+  $('chartRows').addEventListener('click',event=>{
+    const button=event.target.closest('.symbol-button');
+    if(!button) return;
+    $('chartRows').querySelectorAll('.symbol-button[aria-pressed="true"]').forEach(item=>item.setAttribute('aria-pressed','false'));
+    button.setAttribute('aria-pressed','true');
+    renderSymbolInfo(button.dataset.symbolType,button.dataset.symbolKey,button.dataset.symbolLine,button.dataset.symbolPartner);
+  });
   $('themeBtn').addEventListener('click',()=>setTheme(document.body.classList.contains('light')?'dark':'light'));
   window.addEventListener('matrix:theme',event=>{ if(event.detail?.theme) setTheme(event.detail.theme); });
   document.querySelectorAll('[data-mode]').forEach(btn=>btn.addEventListener('click',()=>setMode(btn.dataset.mode)));
@@ -499,7 +667,7 @@ tbody tr.moving{background:var(--gold-soft)}
   $('newCast').addEventListener('click',resetApp);
   $('manualPanel').insertAdjacentHTML('beforeend','<div id="manualError" class="coin-status" role="alert"></div>');
   $('castTime').value=makeLocalDateValue(new Date());
-  initManual();drawCoinList();setMode('coin');
+  initManual();drawCoinList();setMode('coin');resetCoins();
 
   // 基礎完整性檢查：64 卦必須全部且唯一歸入八宮。
   if(!DATA || DATA.hexagrams?.length!==64 || HEXAGRAM_NAME_BY_BITS.size!==64 || PALACE_MAP.size!==64){
