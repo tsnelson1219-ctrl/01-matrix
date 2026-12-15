@@ -250,7 +250,7 @@ tbody tr.static td:nth-child(7),tbody tr.static td:nth-child(8){opacity:.46}
       <div class="section-title">六神・六親速查</div>
       <div class="symbol-reference-head-actions">
         <div class="section-hint">起卦前可先查閱象意</div>
-        <button type="button" class="symbol-collapse-btn" id="toggleSymbolReferenceInfo" aria-controls="symbolReferenceInfo" aria-expanded="true" aria-label="收合速查說明" title="收合速查說明">▾</button>
+        <button type="button" class="symbol-collapse-btn" id="toggleSymbolReferenceInfo" aria-controls="symbolSpiritInfo symbolKinInfo" aria-expanded="true" aria-label="收合速查說明" title="收合速查說明">▾</button>
       </div>
     </div>
     <div class="symbol-reference-group">
@@ -279,9 +279,6 @@ tbody tr.static td:nth-child(7),tbody tr.static td:nth-child(8){opacity:.46}
       <section class="symbol-info" id="symbolKinInfo" aria-live="polite">
         <div class="symbol-info-empty">點選六親，於此查看象意、定位與生剋關係。</div>
       </section>
-    </div>
-    <div class="symbol-reference-info-wrap" id="symbolReferenceInfo">
-      <span hidden></span>
     </div>
   </section>
 
@@ -784,7 +781,8 @@ tbody tr.static td:nth-child(7),tbody tr.static td:nth-child(8){opacity:.46}
   });
   function setSymbolReferenceInfoExpanded(expanded){
     const button=$('toggleSymbolReferenceInfo');
-    $('symbolReferenceInfo').hidden=!expanded;
+    $('symbolSpiritInfo').hidden=!expanded;
+    $('symbolKinInfo').hidden=!expanded;
     button.setAttribute('aria-expanded',String(expanded));
     button.textContent=expanded?'▾':'▸';
     const label=expanded?'收合速查說明':'展開速查說明';
