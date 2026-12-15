@@ -129,10 +129,16 @@ tbody tr.moving{background:var(--gold-soft)}
 .symbol-button[aria-pressed="true"]{background:var(--symbol-active);border:2px solid var(--symbol-ink);padding:4px 7px;box-shadow:0 0 0 2px var(--symbol-bg)}
 .fushen .symbol-button{font-size:11px;padding:3px 6px;min-height:25px;margin-bottom:2px;}
 .element-wood{color:var(--wood)}.element-fire{color:var(--fire)}.element-earth{color:var(--earth)}.element-metal{color:var(--metal)}.element-water{color:var(--water)}
-.najia{font-variant-numeric:tabular-nums}
+.najia{font-variant-numeric:tabular-nums;display:inline-flex;align-items:center;gap:7px;}
 .najia strong{font-size:13px}
-.najia small{color:var(--muted);margin-left:3px}
+.najia small{color:var(--muted);margin-left:0}
+.najia-divider{display:inline-block;width:1px;height:15px;flex:0 0 1px;background:var(--line);}
+.fushen-meta{display:inline-flex;align-items:center;gap:7px;white-space:nowrap;}
 .yao-symbol{display:inline-flex;align-items:center;justify-content:center;gap:3px;min-width:42px;height:16px;vertical-align:middle}
+.main-yao-cell{position:relative;width:100%;min-width:88px;height:24px;margin:0 auto;display:flex;align-items:center;justify-content:center;}
+.main-yao-cell>.yao-symbol{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);}
+.main-yao-markers{position:absolute;left:calc(50% + 25px);top:50%;transform:translateY(-50%);display:flex;align-items:center;gap:4px;white-space:nowrap;}
+.main-yao-markers .shiying,.main-yao-markers .change-mark{margin-left:0;}
 .yang-line{width:38px;height:5px;border-radius:2px;background:var(--gold);display:block}
 .yin-line{display:flex;gap:5px;width:38px;height:5px}
 .yin-line i{height:5px;flex:1;background:var(--gold);border-radius:2px}
@@ -498,7 +504,7 @@ tbody tr.moving{background:var(--gold-soft)}
     const tags=[];
     if(calendar.xunKong.includes(row.branch)) tags.push('<span class="status-tag">旬空</span>');
     if(calendar.monthPo===row.branch) tags.push('<span class="status-tag">月破</span>');
-    return `<span class="najia"><strong>${row.stem}${row.branch}</strong><small>${elementText(row.element,row.element)}</small></span>${tags.length?`<span class="status-tags">${tags.join('')}</span>`:''}`;
+    return `<span class="najia"><strong>${row.stem}${row.branch}</strong><i class="najia-divider" aria-hidden="true"></i><small>${elementText(row.element,row.element)}</small></span>${tags.length?`<span class="status-tags">${tags.join('')}</span>`:''}`;
   }
   function renderSymbolInfo(type,key,line,partnerKey,targetId='symbolInfo',scroll=true){
     const box=$(targetId);
@@ -548,8 +554,6 @@ tbody tr.moving{background:var(--gold-soft)}
     $('changedTrigrams').innerHTML=`<span class="trigram-chip">上卦 ${chart.changed.upperName}</span><span>／</span><span class="trigram-chip">下卦 ${chart.changed.lowerName}</span>`;
     $('calendarMeta').innerHTML=[
       `<span class="meta-chip">起卦時間 <strong>${calendar.solarText}</strong></span>`,
-      `<span class="meta-chip">納甲排法 <strong>京房易之納甲法</strong></span>`,
-      `<span class="meta-chip">伏神排法 <strong>卜筮正宗</strong></span>`,
       `<span class="meta-chip">月建 <strong>${calendar.monthZhi}</strong></span>`,
       `<span class="meta-chip">日辰 <strong>${calendar.dayGanzhi}</strong></span>`,
       `<span class="meta-chip">旬空 <strong>${calendar.xunKong.join('、')}</strong></span>`,
@@ -567,10 +571,10 @@ tbody tr.moving{background:var(--gold-soft)}
       rows.push(`<tr class="${movement?'moving':''}">
         <td class="position"><strong>${['初','二','三','四','五','上'][i]}爻</strong><small>${chart.values[i]} · ${chart.values[i]===6?'老陰':chart.values[i]===7?'少陽':chart.values[i]===8?'少陰':'老陽'}</small></td>
         <td class="spirit"><button type="button" class="symbol-button" data-symbol-type="spirit" data-symbol-key="${spirit}" data-symbol-line="${i+1}" data-symbol-partner="${main.kin}" aria-pressed="false">${spirit}</button></td>
-        <td class="fushen">${hidden?'<button type="button" class="symbol-button" data-symbol-type="kin" data-symbol-key="'+hidden.kin+'" data-symbol-line="'+(i+1)+'" data-symbol-partner="'+spirit+'" aria-pressed="false">伏・'+hidden.kin+'</button><br>'+hidden.stem+hidden.branch+hidden.element:'—'}</td>
+        <td class="fushen">${hidden?'<button type="button" class="symbol-button" data-symbol-type="kin" data-symbol-key="'+hidden.kin+'" data-symbol-line="'+(i+1)+'" data-symbol-partner="'+spirit+'" aria-pressed="false">伏・'+hidden.kin+'</button><br><span class="fushen-meta">'+hidden.stem+hidden.branch+'<i class="najia-divider" aria-hidden="true"></i>'+elementText(hidden.element,hidden.element)+'</span>':'—'}</td>
         <td class="kin"><button type="button" class="symbol-button" data-symbol-type="kin" data-symbol-key="${main.kin}" data-symbol-line="${i+1}" data-symbol-partner="${spirit}" aria-pressed="false">${main.kin}</button></td>
         <td>${najiaMarkup(main,calendar)}</td>
-        <td>${lineMarkup(!!chart.lines[i])}${position?`<span class="shiying">${position}</span>`:''}${movement?'<span class="change-mark">動</span>':''}</td>
+        <td><div class="main-yao-cell">${lineMarkup(!!chart.lines[i])}<span class="main-yao-markers">${position?`<span class="shiying">${position}</span>`:''}${movement?'<span class="change-mark">動</span>':''}</span></div></td>
         <td>${najiaMarkup(next,calendar)}</td>
         <td class="kin"><button type="button" class="symbol-button" data-symbol-type="kin" data-symbol-key="${next.kin}" data-symbol-line="${i+1}" data-symbol-partner="${spirit}" aria-pressed="false">${next.kin}</button></td>
         <td>${lineMarkup(!!chart.changedLines[i])}</td>
