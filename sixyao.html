@@ -154,14 +154,12 @@ tbody tr.moving{background:var(--gold-soft)}
 <body>
 <div class="page">
   <header class="topbar">
-    <div class="brand"><div class="brand-mark">卦</div><div><div class="brand-name">MATRIX</div><div class="brand-sub">YI STUDY · SIX YAO</div></div></div>
+    <div></div>
     <button class="theme-btn" id="themeBtn" type="button" aria-label="切換深淺色">◑</button>
   </header>
 
   <section class="hero">
-    <div class="eyebrow">JING FANG · LIU YAO</div>
     <h1>六爻排盤</h1>
-    <div class="hero-note">起卦・納甲・六親・世應</div>
   </section>
 
   <section class="panel" id="castingPanel">
@@ -241,7 +239,7 @@ tbody tr.moving{background:var(--gold-soft)}
       <span>旬空、月破標記於納甲地支旁</span>
     </div>
     <div class="disclaimer">本版提供起卦與傳統裝卦資料，不含吉凶判斷、應期推論或 AI 解卦。排盤以京房八宮、京房納甲及本宮五行六親為基準；日柱採午夜 00:00 換日，月建依節氣月。</div>
-    <div class="result-actions"><button type="button" class="secondary-btn" id="backToEdit">返回修改</button><button type="button" class="primary-btn" id="newCast">重新起卦</button></div>
+    <div class="result-actions"><button type="button" class="primary-btn" id="newCast">重新起卦</button></div>
   </section>
 </div>
 
@@ -498,7 +496,6 @@ tbody tr.moving{background:var(--gold-soft)}
   $('resetCoins').addEventListener('click',resetCoins);
   $('throwCoins').addEventListener('click',throwCoins);
   $('buildCoins').addEventListener('click',()=>startChart(coinResults.map(r=>r.value)));
-  $('backToEdit').addEventListener('click',()=>{ $('castingPanel').scrollIntoView({behavior:'smooth',block:'start'}); });
   $('newCast').addEventListener('click',resetApp);
   $('manualPanel').insertAdjacentHTML('beforeend','<div id="manualError" class="coin-status" role="alert"></div>');
   $('castTime').value=makeLocalDateValue(new Date());
