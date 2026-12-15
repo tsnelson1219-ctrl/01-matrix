@@ -1,7 +1,7 @@
 // Shared, non-interactive decoration for Matrix tool pages.
 (()=>{
  const page=decodeURIComponent(location.pathname).split('/').pop();
- const targets={'ZW clock.html':'.clock-wrapper','101010.html':'.disc-wrapper','12 h.html':'.diagram-wrapper','12life.html':'.clock-wrapper','Matrix_九宮飛星_流年羅盤與宅盤_v2.html':'.chart-panel'};
+ const targets={'sixyao.html':'.symbol-reference','ZW clock.html':'.clock-wrapper','101010.html':'.disc-wrapper','12 h.html':'.diagram-wrapper','12life.html':'.clock-wrapper','Matrix_九宮飛星_流年羅盤與宅盤_v2.html':'.chart-panel'};
  const style=document.createElement('style');
  style.textContent=`
  body{--ornament-color:#c49a66;--ornament-opacity:.55}
