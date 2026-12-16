@@ -191,7 +191,7 @@ tbody tr.static td:nth-child(7),tbody tr.static td:nth-child(8){opacity:.46}
 .disclaimer{margin-top:13px;padding:10px 12px;border-left:2px solid var(--gold);background:var(--gold-soft);font-size:11px;color:var(--muted);line-height:1.7}
 .result-actions{display:flex;gap:9px;margin-top:13px}
 .result-actions button{flex:1}
-.export-actions{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:13px 0 2px}
+.export-actions{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:13px 0 2px}
 .export-actions button{min-width:0;min-height:39px;padding:7px 8px;font-size:12px}
 .import-file-input{display:none}
 @media(max-width:620px){.export-actions{grid-template-columns:repeat(2,minmax(0,1fr))}}
@@ -355,8 +355,6 @@ tbody tr.static td:nth-child(7),tbody tr.static td:nth-child(8){opacity:.46}
       <button type="button" class="secondary-btn" id="exportPng">匯出 PNG 圖片</button>
       <button type="button" class="secondary-btn" id="exportJson">匯出 JSON 資料</button>
       <button type="button" class="secondary-btn" id="printChart">列印／存成 PDF</button>
-      <button type="button" class="secondary-btn" id="importJson">匯入 JSON</button>
-      <input class="import-file-input" id="importJsonFile" type="file" accept=".json,application/json">
     </div>
     <div class="result-actions"><button type="button" class="primary-btn" id="newCast">重新起卦</button></div>
   </section>
@@ -412,13 +410,17 @@ tbody tr.static td:nth-child(7),tbody tr.static td:nth-child(8){opacity:.46}
   <section class="panel cast-history" id="castHistoryPanel" aria-label="起卦記錄">
     <div class="section-head">
       <div class="section-title">起卦記錄</div>
-      <div class="section-hint">點擊一筆記錄即可還原排盤</div>
+      <div style="display:flex;align-items:center;gap:8px">
+        <button type="button" class="secondary-btn" id="importJson">匯入 JSON</button>
+        <div class="section-hint">點擊一筆記錄即可還原排盤</div>
+      </div>
     </div>
     <div class="cast-history-list" id="castHistoryList" aria-live="polite">
       <div class="cast-history-empty">尚無起卦記錄。完成排盤後會自動保存在這部裝置。</div>
     </div>
     <div class="cast-history-note">記錄儲存在目前瀏覽器的本機資料中，不會上傳到伺服器。</div>
   </section>
+  <input class="import-file-input" id="importJsonFile" type="file" accept=".json,application/json">
 
 </div>
 
@@ -760,13 +762,13 @@ tbody tr.static td:nth-child(7),tbody tr.static td:nth-child(8){opacity:.46}
     const table=$('chartRows').closest('table');
     const headers=Array.from(table.querySelectorAll('thead th'),function(el){return el.textContent.trim();});
     const rows=Array.from(table.querySelectorAll('tbody tr'),function(tr){return Array.from(tr.cells,function(cell){return cell.innerText.replace(/\s+/g,' ').trim();});});
-    const width=1500,margin=48,rowH=54,tableY=390;
+    const width=1500,margin=48,rowH=54,tableY=430;
     const colWidths=[90,90,130,120,190,160,190,120,160],xPositions=[margin];
     colWidths.forEach(function(w){xPositions.push(xPositions[xPositions.length-1]+w);});
     const tableWidth=colWidths.reduce(function(a,b){return a+b;},0),height=tableY+rowH*(rows.length+1)+80;
-    const title=svgEscape($('mainHexName').textContent+' → '+$('changedHexName').textContent);
+    const title=$('mainHexName').textContent+' → '+$('changedHexName').textContent;
     const meta=Array.from($('calendarMeta').querySelectorAll('.meta-chip'),function(el){return el.innerText.replace(/\s+/g,' ').trim();}).join('　｜　');
-    const question=svgEscape($('resultQuestion').textContent);
+    const question=$('resultQuestion').textContent;
     const date=svgEscape(new Date(currentCastRecord.createdAt).toLocaleString('zh-TW',{hour12:false}));
     function svgText(x,y,value,size,fill,weight){
       return '<text x="'+x+'" y="'+y+'" text-anchor="middle" font-family="Microsoft JhengHei, Noto Sans CJK TC, sans-serif" font-size="'+size+'" font-weight="'+(weight||'400')+'" fill="'+fill+'">'+svgEscape(value)+'</text>';
@@ -777,7 +779,9 @@ tbody tr.static td:nth-child(7),tbody tr.static td:nth-child(8){opacity:.46}
     svg+=svgText(width/2,183,title,28,'#6f4b1d','700');
     svg+=svgText(width/2,225,'占問：'+question,18,'#332819','400');
     svg+=svgText(width/2,265,'起卦時間：'+date,16,'#665b4b','400');
-    svg+=svgText(width/2,310,meta,14,'#665b4b','400');
+    svg+=svgText(width/2,305,'本卦：'+$('mainHexMeta').textContent+'　'+$('mainTrigrams').innerText,13,'#665b4b','400');
+    svg+=svgText(width/2,337,'之卦：'+$('changedHexMeta').textContent+'　'+$('changedTrigrams').innerText,13,'#665b4b','400');
+    svg+=svgText(width/2,370,meta,13,'#665b4b','400');
     svg+='<rect x="'+margin+'" y="'+tableY+'" width="'+tableWidth+'" height="'+(rowH*(rows.length+1))+'" fill="#fffdf8" stroke="#b28a4d"/>';
     headers.forEach(function(header,c){
       const x=xPositions[c],w=colWidths[c];
