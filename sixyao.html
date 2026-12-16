@@ -191,6 +191,26 @@ tbody tr.static td:nth-child(7),tbody tr.static td:nth-child(8){opacity:.46}
 .disclaimer{margin-top:13px;padding:10px 12px;border-left:2px solid var(--gold);background:var(--gold-soft);font-size:11px;color:var(--muted);line-height:1.7}
 .result-actions{display:flex;gap:9px;margin-top:13px}
 .result-actions button{flex:1}
+.export-actions{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:13px 0 2px}
+.export-actions button{min-width:0;min-height:39px;padding:7px 8px;font-size:12px}
+.import-file-input{display:none}
+@media(max-width:620px){.export-actions{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media print{
+  @page{size:A4 landscape;margin:10mm}
+  body{background:#fff!important;color:#111!important}
+  body *{visibility:hidden!important}
+  #resultPanel,#resultPanel *{visibility:visible!important}
+  #resultPanel{position:absolute!important;left:0!important;top:0!important;width:100%!important;margin:0!important;padding:0!important;border:0!important;box-shadow:none!important;background:#fff!important;color:#111!important}
+  #resultPanel .result-actions,#resultPanel .export-actions,#resultPanel .disclaimer{display:none!important}
+  #resultPanel .hex-card,#resultPanel .meta-chip,#resultPanel table,#resultPanel th,#resultPanel td,#resultPanel .symbol-info-card{background:#fff!important;color:#111!important}
+  #resultPanel .hex-card,#resultPanel .table-scroll,#resultPanel th,#resultPanel td{border-color:#bbb!important}
+  #resultPanel .result-title,#resultPanel .hex-card-name,#resultPanel .section-title,#resultPanel .position strong{color:#754b13!important}
+  #resultPanel .table-scroll{overflow:visible!important}
+  #resultPanel table{min-width:0!important;font-size:9px!important}
+  #resultPanel th,#resultPanel td{padding:5px 4px!important;white-space:normal!important}
+  #resultPanel .symbol-button{border:0!important;background:transparent!important;color:#111!important;padding:0!important;min-height:0!important}
+  #resultPanel .symbol-info-pair{display:none!important}
+}
 .coin-preflight-btn{width:100%;min-height:43px;border:1px solid var(--symbol-line);border-radius:8px;background:var(--symbol-bg);color:var(--symbol-ink);font-weight:700;letter-spacing:.5px;padding:9px 12px;margin:2px 0 9px;}
 .coin-controls .preflight-throw{flex:1;}
 .preflight-dialog{width:min(560px,calc(100% - 28px));max-height:min(85dvh,760px);overflow:auto;border:1px solid var(--line);border-radius:14px;padding:0;background:var(--panel);color:var(--ink);box-shadow:0 20px 65px rgba(0,0,0,.45);}
@@ -331,6 +351,13 @@ tbody tr.static td:nth-child(7),tbody tr.static td:nth-child(8){opacity:.46}
       </section>
     </div>
     <div class="disclaimer">本版提供起卦與傳統裝卦資料，不含吉凶判斷、應期推論或 AI 解卦。排盤以京房八宮、京房納甲及本宮五行六親為基準；日柱採午夜 00:00 換日，月建依節氣月。</div>
+    <div class="export-actions" aria-label="排盤匯出工具">
+      <button type="button" class="secondary-btn" id="exportPng">匯出 PNG 圖片</button>
+      <button type="button" class="secondary-btn" id="exportJson">匯出 JSON 資料</button>
+      <button type="button" class="secondary-btn" id="printChart">列印／存成 PDF</button>
+      <button type="button" class="secondary-btn" id="importJson">匯入 JSON</button>
+      <input class="import-file-input" id="importJsonFile" type="file" accept=".json,application/json">
+    </div>
     <div class="result-actions"><button type="button" class="primary-btn" id="newCast">重新起卦</button></div>
   </section>
 
@@ -699,6 +726,106 @@ tbody tr.static td:nth-child(7),tbody tr.static td:nth-child(8){opacity:.46}
       return Array.isArray(parsed)?parsed.filter(item=>item&&typeof item.id==='string'&&Array.isArray(item.values)&&item.values.length===6&&item.values.every(v=>[6,7,8,9].includes(v))&&typeof item.date==='string'):[];
     }catch(error){ return []; }
   }
+  let currentCastRecord=null;
+  function buildCastRecord(values,question,date,method){
+    return {
+      format:'01-matrix-sixyao-record',version:1,createdAt:date.toISOString(),
+      exportedAt:new Date().toISOString(),question:String(question||'').trim(),
+      castMethod:method||'unknown',calendarBoundary:'midnight-00:00',
+      rules:{najia:'京房易納甲',hiddenSpirit:'王洪緒《卜筮正宗》',kin:'本卦卦宮五行'},
+      lines:values.map((value,index)=>({position:index+1,value:value,moving:value===6||value===9})),
+      values:values.slice()
+    };
+  }
+  function downloadBlob(blob,filename){
+    const url=URL.createObjectURL(blob),link=document.createElement('a');
+    link.href=url;link.download=filename;document.body.appendChild(link);link.click();link.remove();
+    window.setTimeout(()=>URL.revokeObjectURL(url),1500);
+  }
+  function safeFileBase(){
+    const q=(currentCastRecord.question||'六爻排盤').replace(/[\\\\/:*?"<>|]/g,'_').trim().slice(0,32);
+    const stamp=currentCastRecord.createdAt.replace(/[:.]/g,'-');
+    return (q||'六爻排盤')+'_'+stamp;
+  }
+  function exportCastJson(){
+    if(!currentCastRecord){alert('目前沒有可匯出的排盤。');return;}
+    const data=Object.assign({},currentCastRecord,{exportedAt:new Date().toISOString()});
+    downloadBlob(new Blob([JSON.stringify(data,null,2)],{type:'application/json;charset=utf-8'}),safeFileBase()+'.json');
+  }
+  function svgEscape(value){
+    return String(value==null?'':value).replace(/[&<>"']/g,function(char){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&apos;'}[char];});
+  }
+  async function exportCastPng(){
+    if(!currentCastRecord){alert('目前沒有可匯出的排盤。');return;}
+    const table=$('chartRows').closest('table');
+    const headers=Array.from(table.querySelectorAll('thead th'),function(el){return el.textContent.trim();});
+    const rows=Array.from(table.querySelectorAll('tbody tr'),function(tr){return Array.from(tr.cells,function(cell){return cell.innerText.replace(/\s+/g,' ').trim();});});
+    const width=1500,margin=48,rowH=54,tableY=390;
+    const colWidths=[90,90,130,120,190,160,190,120,160],xPositions=[margin];
+    colWidths.forEach(function(w){xPositions.push(xPositions[xPositions.length-1]+w);});
+    const tableWidth=colWidths.reduce(function(a,b){return a+b;},0),height=tableY+rowH*(rows.length+1)+80;
+    const title=svgEscape($('mainHexName').textContent+' → '+$('changedHexName').textContent);
+    const meta=Array.from($('calendarMeta').querySelectorAll('.meta-chip'),function(el){return el.innerText.replace(/\s+/g,' ').trim();}).join('　｜　');
+    const question=svgEscape($('resultQuestion').textContent);
+    const date=svgEscape(new Date(currentCastRecord.createdAt).toLocaleString('zh-TW',{hour12:false}));
+    function svgText(x,y,value,size,fill,weight){
+      return '<text x="'+x+'" y="'+y+'" text-anchor="middle" font-family="Microsoft JhengHei, Noto Sans CJK TC, sans-serif" font-size="'+size+'" font-weight="'+(weight||'400')+'" fill="'+fill+'">'+svgEscape(value)+'</text>';
+    }
+    let svg='<svg xmlns="http://www.w3.org/2000/svg" width="'+width+'" height="'+height+'" viewBox="0 0 '+width+' '+height+'"><rect width="100%" height="100%" fill="#fbf7ed"/><rect x="18" y="18" width="'+(width-36)+'" height="'+(height-36)+'" rx="18" fill="none" stroke="#b28a4d" stroke-width="2"/>';
+    svg+=svgText(width/2,78,'01 MATRIX · SIX YAO',18,'#8a6a37','600');
+    svg+=svgText(width/2,135,'六爻排盤',34,'#6f4b1d','700');
+    svg+=svgText(width/2,183,title,28,'#6f4b1d','700');
+    svg+=svgText(width/2,225,'占問：'+question,18,'#332819','400');
+    svg+=svgText(width/2,265,'起卦時間：'+date,16,'#665b4b','400');
+    svg+=svgText(width/2,310,meta,14,'#665b4b','400');
+    svg+='<rect x="'+margin+'" y="'+tableY+'" width="'+tableWidth+'" height="'+(rowH*(rows.length+1))+'" fill="#fffdf8" stroke="#b28a4d"/>';
+    headers.forEach(function(header,c){
+      const x=xPositions[c],w=colWidths[c];
+      svg+='<rect x="'+x+'" y="'+tableY+'" width="'+w+'" height="'+rowH+'" fill="#eee4d1" stroke="#c8b58f"/>';
+      svg+=svgText(x+w/2,tableY+34,header,15,'#5b472b','700');
+    });
+    rows.forEach(function(row,r){
+      const y=tableY+rowH*(r+1);
+      headers.forEach(function(header,c){
+        const x=xPositions[c],w=colWidths[c],value=row[c]||'—';
+        svg+='<rect x="'+x+'" y="'+y+'" width="'+w+'" height="'+rowH+'" fill="'+(r%2?'#fbf7ed':'#fffdf8')+'" stroke="#d7cbb5"/>';
+        svg+=svgText(x+w/2,y+32,value.length>13?value.slice(0,12)+'…':value,14,'#332819','400');
+      });
+    });
+    svg+=svgText(width/2,height-32,'本圖由 01-matrix 六爻排盤產生',12,'#8b806e','400')+'</svg>';
+    const url=URL.createObjectURL(new Blob([svg],{type:'image/svg+xml;charset=utf-8'}));
+    try{
+      const img=new Image();
+      await new Promise(function(resolve,reject){img.onload=resolve;img.onerror=reject;img.src=url;});
+      const canvas=document.createElement('canvas');canvas.width=width*2;canvas.height=height*2;
+      const ctx=canvas.getContext('2d');ctx.scale(2,2);ctx.drawImage(img,0,0,width,height);
+      const png=await new Promise(function(resolve){canvas.toBlob(resolve,'image/png');});
+      if(!png)throw new Error('PNG 影像產生失敗。');
+      downloadBlob(png,safeFileBase()+'.png');
+    }catch(error){alert(error.message||'圖片匯出失敗，請改用列印功能。');}
+    finally{URL.revokeObjectURL(url);}
+  }
+  function importCastJsonFile(file){
+    if(!file)return;
+    const reader=new FileReader();
+    reader.onload=function(){
+      try{
+        const data=JSON.parse(String(reader.result||''));
+        if(data.format!=='01-matrix-sixyao-record'||data.version!==1)throw new Error('不支援的六爻資料格式或版本。');
+        const values=Array.isArray(data.values)?data.values:(Array.isArray(data.lines)?data.lines.slice().sort(function(a,b){return a.position-b.position;}).map(function(line){return line.value;}):null);
+        if(!Array.isArray(values)||values.length!==6||values.some(function(value){return ![6,7,8,9].includes(Number(value));}))throw new Error('資料檔必須包含初爻至上爻共六筆有效爻值（6、7、8、9）。');
+        const date=new Date(data.createdAt);
+        if(Number.isNaN(date.getTime()))throw new Error('資料檔中的起卦時間無效。');
+        $('question').value=String(data.question||'').slice(0,120);
+        $('castTime').value=makeLocalDateValue(date);
+        startChart(values.map(Number),{saveHistory:false,method:data.castMethod||'import',date:date});
+        alert('資料匯入完成，已還原排盤。');
+      }catch(error){alert('匯入失敗：'+(error.message||'資料格式錯誤'));}
+      $('importJsonFile').value='';
+    };
+    reader.onerror=function(){alert('無法讀取所選資料檔。');};
+    reader.readAsText(file);
+  }
   function saveCastHistory(values,question,date){
     try{
       const records=readCastHistory();
@@ -735,9 +862,10 @@ tbody tr.static td:nth-child(7),tbody tr.static td:nth-child(8){opacity:.46}
   function startChart(values,options={}){
     try{
       if(!Array.isArray(values)||values.length!==6||values.some(v=>![6,7,8,9].includes(v))) throw new Error('請先完成六爻輸入。');
-      const date=new Date($('castTime').value);
+      const date=options.date instanceof Date?options.date:new Date($('castTime').value);
       if(Number.isNaN(date.getTime())) throw new Error('請輸入有效的起卦時間。');
       renderChart(values,$('question').value,date);
+      currentCastRecord=buildCastRecord(values,$('question').value,date,options.method||document.querySelector('[data-mode].active')?.dataset.mode||'unknown');
       if(options.saveHistory!==false) saveCastHistory(values,$('question').value,date);
       $('manualError').textContent='';
     }catch(error){
@@ -819,6 +947,11 @@ tbody tr.static td:nth-child(7),tbody tr.static td:nth-child(8){opacity:.46}
   $('throwCoins').addEventListener('click',throwCoins);
   $('buildCoins').addEventListener('click',()=>startChart(coinResults.map(r=>r.value)));
   $('newCast').addEventListener('click',resetApp);
+  $('exportPng').addEventListener('click',exportCastPng);
+  $('exportJson').addEventListener('click',exportCastJson);
+  $('printChart').addEventListener('click',()=>window.print());
+  $('importJson').addEventListener('click',()=>$('importJsonFile').click());
+  $('importJsonFile').addEventListener('change',event=>importCastJsonFile(event.target.files?.[0]));
   $('castHistoryList').addEventListener('click',event=>{
     const deleteButton=event.target.closest('[data-history-delete]');
     if(deleteButton){
