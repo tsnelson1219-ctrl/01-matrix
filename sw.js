@@ -1,6 +1,6 @@
 // Change this version whenever a bundled file changes, so updates are atomic.
 const CACHE_PREFIX = 'matrix-offline:' + self.registration.scope + ':';
-const CACHE_NAME = CACHE_PREFIX + 'v61.2';
+const CACHE_NAME = CACHE_PREFIX + 'v61.3';
 const ASSETS = [
   'index.html', 'offline.js', 'ZW clock.html', 'cal.html', 'sixflow.html', '101010.html',
   '12 h.html', '12life.html', '9P.html', 'Matrix_九宮飛星_流年羅盤與宅盤_v2.html', 'lifeData.js', 'lunar.min.js',
@@ -15,7 +15,7 @@ self.addEventListener('install', event => {
     const cache=await caches.open(CACHE_NAME);
     for(const path of ['index.html','offline.js','ZW clock.html','cal.html','sixflow.html','sixyao.html']){
       const asset=await cache.match(new URL(path,self.registration.scope));
-      if(!asset || !(await asset.text()).includes(path==='ZW clock.html'?'Matrix v61.2':['index.html','offline.js','cal.html'].includes(path)?'Matrix v61.1':'Matrix v61'))throw Error('版本不一致：'+path);
+      if(!asset || !(await asset.text()).includes(path==='ZW clock.html'?'Matrix v61.3':['index.html','offline.js','cal.html'].includes(path)?'Matrix v61.1':'Matrix v61'))throw Error('版本不一致：'+path);
     }
   }));
 });
