@@ -39,7 +39,15 @@
             width: 100%; justify-content: center;
         }
 
-                .tab-group {
+        .signature { flex:none; font:italic 14px/1 Georgia, "Times New Roman", serif; white-space:nowrap; color:#d4a75b; opacity:.84; user-select:none; }
+        body.light-mode .signature { color:#674829; }
+        @media(max-width:480px){
+            .nav-content {gap:5px}
+            .nav-content .nav-arrow {padding-inline:6px}
+            .nav-content .tab-group {padding-inline:4px}
+            .signature {font-size:13px}
+        }
+        .tab-group {
             display: flex; gap: 8px; flex-grow: 1; justify-content: flex-start;
             overflow-x: auto; scroll-behavior: smooth;
             -webkit-overflow-scrolling: touch; scrollbar-width: none;
@@ -116,6 +124,7 @@
 
 <div class="nav-container">
     <div class="nav-content">
+        <span class="signature">By TS.</span>
         <div class="nav-arrow" onclick="prevApp()">&#10094;</div>
         
         <div class="tab-group">
@@ -279,4 +288,4 @@
 </script>
 </body>
 </html>
-<!-- Matrix v61.1 -->
+<!-- Matrix v61.6 -->
