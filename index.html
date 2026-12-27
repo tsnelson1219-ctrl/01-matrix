@@ -40,8 +40,8 @@
         }
 
         .signature { background:none; border:0; padding:0; min-height:36px; cursor:pointer; flex:none; font:italic 14px/1 Georgia, "Times New Roman", serif; white-space:nowrap; color:#d4a75b; opacity:.84; user-select:none; }
-        #version-popup { padding:22px 42px; border:1px solid #d4a75b88; border-radius:14px; background:#191611; color:#e3bd79; font:22px Georgia,serif; letter-spacing:.06em; box-shadow:0 10px 35px #0003; cursor:pointer; }
-        #version-popup::backdrop { background:rgba(12,10,7,.38); }
+        .signature-wrap { position:relative; flex:none; }
+        #version-popup { position:absolute; top:100%; left:0; z-index:1; white-space:nowrap; pointer-events:none; padding:4px 8px; border:1px solid #d4a75b66; border-radius:6px; background:#191611; color:#e3bd79; font:13px/1.25 Georgia,serif; box-shadow:0 2px 6px #0002; }
         body.light-mode #version-popup { background:#f8efdb; color:#674829; border-color:#a7824d; }
         body.light-mode .signature { color:#674829; }
         @media(max-width:480px){
@@ -127,7 +127,10 @@
 
 <div class="nav-container">
     <div class="nav-content">
-        <button type="button" class="signature" aria-haspopup="dialog" aria-controls="version-popup" aria-label="By TS. 查看版本">By TS.</button>
+        <div class="signature-wrap">
+            <button type="button" class="signature" aria-expanded="false" aria-controls="version-popup" aria-label="By TS. 查看版本">By TS.</button>
+            <span id="version-popup" role="status" hidden>Matrix V62</span>
+        </div>
         <div class="nav-arrow" onclick="prevApp()">&#10094;</div>
         
         <div class="tab-group">
@@ -148,14 +151,27 @@
     </div>
 </div>
 
-<dialog id="version-popup" aria-label="Matrix 版本">Matrix V62</dialog>
 <iframe id="main-frame" src="ZW clock.html" title="子午流注"></iframe>
 <script src="offline.js" defer></script>
 
 <script>
     const versionPopup = document.getElementById('version-popup');
-    document.querySelector('.signature').addEventListener('click', () => versionPopup.showModal());
-    versionPopup.addEventListener('click', () => versionPopup.close());
+    const signature = document.querySelector('.signature');
+    let versionTimer;
+    function setVersionVisible(visible) {
+        clearTimeout(versionTimer);
+        versionPopup.hidden = !visible;
+        signature.setAttribute('aria-expanded', String(visible));
+        if (visible) versionTimer = setTimeout(() => setVersionVisible(false), 3000);
+    }
+    signature.addEventListener('click', () => setVersionVisible(versionPopup.hidden));
+    document.addEventListener('pointerdown', event => {
+        if (!versionPopup.hidden && !signature.contains(event.target)) setVersionVisible(false);
+    });
+    document.addEventListener('keydown', event => {
+        if (event.key === 'Escape') setVersionVisible(false);
+    });
+    window.addEventListener('blur', () => setVersionVisible(false));
     // 明確對應各頁既有主題，不以完整網址猜測頁型。
     const apps = [
         {"name":"子午流注","file":"ZW clock.html","themeClass":"light-theme","darkClass":false,"themeControl":".theme-switch"},
