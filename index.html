@@ -110,10 +110,6 @@
             /* 關鍵：讓 iframe 底部不被手機導覽列遮住 */
             padding-bottom: env(safe-area-inset-bottom, 0px);
         }
-    #data-tools{font-size:12px;background:transparent;color:inherit;border:0;cursor:pointer;padding:5px}
-    #data-dialog{background:#211f1b;color:#f4dab0;border:1px solid #977849;border-radius:14px;width:min(340px,88vw)}
-    #data-dialog button{padding:9px;margin:4px;border-radius:6px;cursor:pointer}
-    #data-dialog::backdrop{background:#0008}
     </style>
 </head>
 <body>
@@ -134,7 +130,6 @@
             <div class="nav-btn" onclick="switchApp(8)">九宮飛星</div>
         </div>
         
-        <button id="data-tools" title="資料備份與還原" aria-label="V61 資料備份與還原">V61</button>
         <div class="nav-arrow" onclick="nextApp()">&#10095;</div>
         <button class="theme-btn" onclick="toggleTheme()" aria-label="切換深淺色主題" aria-pressed="false">◑</button>
     </div>
@@ -142,7 +137,6 @@
 
 <div class="offline-status" id="offline-update-status" role="status" hidden><span>新版已準備好</span><button id="offline-update">更新並重新載入</button></div>
 <iframe id="main-frame" src="ZW clock.html" title="子午流注"></iframe>
-<dialog id="data-dialog"><strong>Matrix V61 · 本機資料</strong><p>備份包含曆法備註、提醒、排盤記錄及已儲存的設定。請妥善保管。</p><button id="backup">匯出備份</button><button id="restore">還原備份</button><input hidden type="file" accept=".json" id="backup-file"><button onclick="this.closest('dialog').close()">關閉</button></dialog>
 <script src="offline.js" defer></script>
 
 <script>
@@ -285,4 +279,4 @@
 </script>
 </body>
 </html>
-<!-- Matrix v61 -->
+<!-- Matrix v61.1 -->

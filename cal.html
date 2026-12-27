@@ -559,7 +559,7 @@ let today=new Date();
 function checkCalendarDate(){
   if(document.hidden||window.frameElement?.hidden)return;
   const now=new Date();
-  if(now.toDateString()!==today.toDateString()){today=now;render();}
+  if(now.toDateString()!==today.toDateString()){todayAnchor=null;today=now;render();}
 }
 window.addEventListener('matrix:activate',checkCalendarDate);
 document.addEventListener('visibilitychange',checkCalendarDate);
@@ -846,7 +846,11 @@ function makeWeek(date){
   renderWeek(row,date);
   return row;
 }
+let todayAnchor=null;
 function visibleMonthDate(){
+  // 回到今天後，跨月時也以第三排的今天決定標題，捲動後恢復原規則。
+  if(todayAnchor && topDate().getTime()===todayAnchor.getTime())return today;
+  todayAnchor=null;
   // 電腦與手機統一提前一週半判斷月份，避免畫面大半已跨月才切換。
   const monthLead=1.5;
   const weekIndex=Math.floor(viewport.scrollTop/weekHeight+monthLead);
@@ -1047,14 +1051,15 @@ function jumpToDate(){
   const m=parseInt(document.getElementById('jump-month').value);
   if(y>=1900&&y<=2100&&m>=1&&m<=12){
     vy=y;vm=m;closeJumpModal();selectedKey=null;
-    hideBubble();buildCalendar(new Date(y,m-1,1,12));
+    todayAnchor=null;hideBubble();buildCalendar(new Date(y,m-1,1,12));
   }
 }
 function goToToday(){
   today=new Date();
   vy=today.getFullYear();vm=today.getMonth()+1;
   selectedKey=null;closeJumpModal();
-  hideBubble();buildCalendar(isDesktopCalendar()?new Date(vy,vm-1,1,12):today);
+  todayAnchor=addDays(weekOf(today),-14);
+  hideBubble();buildCalendar(todayAnchor);
 }
 
 // ── IO Modal ──
@@ -1558,4 +1563,4 @@ render();
 <script src="ornaments.js"></script>
 </body>
 </html>
-<!-- Matrix v61 -->
+<!-- Matrix v61.1 -->
