@@ -557,10 +557,20 @@ h1{font-size:25px;letter-spacing:5px;font-weight:500;color:var(--gold);margin:5p
   });
   try{if(localStorage.getItem('theme')==='light')document.body.classList.add('light');}catch(e){}
   updateHeaderClock();
-  setInterval(updateHeaderClock,1000);
+  let matrixTimer;
+    function syncTimer(){
+      clearInterval(matrixTimer);
+      if(document.hidden || window.frameElement?.hidden) return;
+      updateHeaderClock();
+      matrixTimer=setInterval(updateHeaderClock,1000);
+    }
+    for(const event of ['matrix:activate','matrix:deactivate','pageshow']) window.addEventListener(event,syncTimer);
+    document.addEventListener('visibilitychange',syncTimer);
+    syncTimer();
   fillSelects();
   renderRecords();
 })();
 </script>
 </body>
 </html>
+<!-- Matrix v61 -->

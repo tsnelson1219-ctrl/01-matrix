@@ -226,7 +226,8 @@ body.light #note-input{background:rgba(255,255,255,.5);}
 .io-btn:active{opacity:.7;}
 .io-close{margin-top:12px;padding:10px 0;border-radius:10px;font-size:14px;cursor:pointer;border:1px solid var(--border);background:transparent;color:var(--dim);font-family:inherit;width:100%;}
 .jump-row{display:flex;gap:10px;margin-bottom:4px;}
-.jump-row input,.jump-row select{flex:1;padding:10px;border-radius:8px;border:1px solid var(--border);background:rgba(0,0,0,.3);color:var(--text);font-size:15px;font-family:inherit;outline:none;text-align:center;}
+.jump-row input:focus{box-shadow:0 0 0 2px var(--gold)}
+.jump-row input,.jump-row select{min-width:0;flex:1;padding:10px;border-radius:8px;border:1px solid var(--border);background:rgba(0,0,0,.3);color:var(--text);font-size:15px;font-family:inherit;outline:none;text-align:center;}
 body.light .jump-row input,body.light .jump-row select{background:rgba(255,255,255,.5);}
 .jump-row select option{background:var(--bg2);color:var(--text);}
 .jump-today{width:100%;margin-top:10px;padding:11px 0;border-radius:10px;font-size:14px;cursor:pointer;border:1px solid var(--gold3);background:var(--gold2);color:var(--gold);font-family:inherit;font-weight:600;}
@@ -410,7 +411,7 @@ body.light .lm-label-input{background:rgba(255,255,255,.5);}
 <div class="note-bubble" id="note-bubble"></div>
 
 <!-- 備註 Modal -->
-<div class="modal-overlay" id="modal-overlay" onclick="closeModal()">
+<div class="modal-overlay" id="modal-overlay">
   <div class="note-modal" onclick="event.stopPropagation()">
     <div class="modal-date" id="modal-date"></div>
     <div class="yi-ji-block" id="yi-ji-block">
@@ -433,7 +434,7 @@ body.light .lm-label-input{background:rgba(255,255,255,.5);}
 </div>
 
 <!-- 備註管理 Modal -->
-<div class="modal-overlay" id="io-overlay" onclick="closeIOModal()">
+<div class="modal-overlay" id="io-overlay">
   <div class="io-modal" onclick="event.stopPropagation()">
     <div class="modal-title">備註管理</div>
     <div class="io-btns">
@@ -446,9 +447,9 @@ body.light .lm-label-input{background:rgba(255,255,255,.5);}
 <input type="file" id="import-input" accept=".json" style="display:none" onchange="importNotes(this)">
 
 <!-- 干支追蹤 Modal -->
-<div class="modal-overlay" id="gz-overlay" onclick="closeGzModal()">
+<div class="modal-overlay" id="gz-overlay">
   <div class="gz-modal" onclick="event.stopPropagation()">
-    <div class="modal-title">干支追蹤</div>
+    <div class="modal-title"><button class="io-close" style="float:right;width:auto;margin:0;padding:3px 10px" onclick="closeGzModal()">關閉</button>干支追蹤</div>
     <div class="gz-input-row">
       <select id="gz-gan" class="lm-select">
         <option value="">天干</option>
@@ -529,11 +530,11 @@ body.light .lm-label-input{background:rgba(255,255,255,.5);}
 </div>
 
 <!-- 跳轉 Modal -->
-<div class="modal-overlay" id="jump-overlay" onclick="closeJumpModal()">
+<div class="modal-overlay" id="jump-overlay">
   <div class="jump-modal" onclick="event.stopPropagation()">
     <div class="modal-title">跳轉月份</div>
     <div class="jump-row">
-      <input type="number" id="jump-year" min="1900" max="2100" placeholder="年">
+      <input type="text" inputmode="numeric" id="jump-year" aria-label="年份 1900 至 2100" placeholder="年">
       <select id="jump-month">
         <option value="1">1月</option><option value="2">2月</option><option value="3">3月</option>
         <option value="4">4月</option><option value="5">5月</option><option value="6">6月</option>
@@ -555,22 +556,35 @@ const GAN_COLOR={'甲':'#7aab8a','乙':'#7aab8a','丙':'#c06060','丁':'#c06060'
 const LM=['','正','二','三','四','五','六','七','八','九','十','十一','十二'];
 
 let today=new Date();
+function checkCalendarDate(){
+  if(document.hidden||window.frameElement?.hidden)return;
+  const now=new Date();
+  if(now.toDateString()!==today.toDateString()){today=now;render();}
+}
+window.addEventListener('matrix:activate',checkCalendarDate);
+document.addEventListener('visibilitychange',checkCalendarDate);
+setInterval(checkCalendarDate,15000);
+function readLocal(k){try{return localStorage.getItem(k)}catch{return null}}
+function readData(k,fallback){
+  try{const v=JSON.parse(readLocal(k));if(v && typeof v==='object' && Array.isArray(v)===Array.isArray(fallback))return v;}catch{}
+  return fallback;
+}
 let vy=today.getFullYear(), vm=today.getMonth()+1;
 let mode='ganzhi', selectedKey=null, modalKey=null;
 let swipeBlocked=false;
 
 // ── 干支追蹤 ──
-let gzTracked=new Set(JSON.parse(localStorage.getItem('gz_tracked')||'[]'));
+let gzTracked=new Set(readData('gz_tracked',[]).filter(x=>typeof x==='string'));
 function saveGzTracked(){ localStorage.setItem('gz_tracked', JSON.stringify([...gzTracked])); }
 
 // ── 農曆提醒 ──
 // 資料格式：{ '8-15': { label:'媽媽生日', since:1980 }, '1-1': { label:'農曆新年', since:null } }
 function loadLmReminds(){
-  const raw=JSON.parse(localStorage.getItem('lm_reminds')||'{}');
+  const raw=readData('lm_reminds',{});
   // 向下相容：舊格式 value 為字串
   const out={};
   for(const[k,v] of Object.entries(raw)){
-    out[k]=typeof v==='string'?{label:v,since:null}:v;
+    if(typeof v==='string'||typeof v?.label==='string')out[k]=typeof v==='string'?{label:v,since:null}:v;
   }
   return out;
 }
@@ -585,10 +599,10 @@ function getLmRemind(lunar){
 
 // ── 國曆提醒 ── key='M-D'，value={ label, since }
 function loadSolReminds(){
-  const raw=JSON.parse(localStorage.getItem('sol_reminds')||'{}');
+  const raw=readData('sol_reminds',{});
   const out={};
   for(const[k,v] of Object.entries(raw)){
-    out[k]=typeof v==='string'?{label:v,since:null}:v;
+    if(typeof v==='string'||typeof v?.label==='string')out[k]=typeof v==='string'?{label:v,since:null}:v;
   }
   return out;
 }
@@ -598,7 +612,7 @@ function getSolRemind(dm,dd){
   return solReminds[dm+'-'+dd]||null;
 }
 
-if(localStorage.getItem('theme')==='light') document.body.classList.add('light');
+if(readLocal('theme')==='light') document.body.classList.add('light');
 
 // ── 農曆輔助 ──
 function lunarOf(dy,dm,dd){ return Solar.fromYmd(dy,dm,dd).getLunar(); }
@@ -741,7 +755,7 @@ function renderWeek(container, weekStart){
 
     if(reminders.childElementCount) cell.appendChild(reminders);
 
-    if(localStorage.getItem('cal_note_'+key)){
+    if(readLocal('cal_note_'+key)){
       const dot=document.createElement('span');dot.className='note-dot';dot.textContent='●';cell.appendChild(dot);
     }
 
@@ -932,7 +946,7 @@ function handleClick(key,el){
   document.querySelectorAll('.day-cell.selected').forEach(c=>c.classList.remove('selected'));
   if(selectedKey===key){selectedKey=null;return;}
   selectedKey=key; el.classList.add('selected');
-  const note=localStorage.getItem('cal_note_'+key);
+  const note=readLocal('cal_note_'+key);
   if(note) showBubble(el,note);
 }
 
@@ -1001,7 +1015,7 @@ function openModal(key,y,m,d,lunar){
     document.getElementById('yi-ji-block').style.display='none';
   }
 
-  document.getElementById('note-input').value=localStorage.getItem('cal_note_'+key)||'';
+  document.getElementById('note-input').value=readLocal('cal_note_'+key)||'';
   document.getElementById('modal-overlay').classList.add('open');
   setTimeout(()=>document.getElementById('note-input').focus(),100);
 }
@@ -1010,14 +1024,26 @@ function saveNote(){const v=document.getElementById('note-input').value.trim();i
 function deleteNote(){localStorage.removeItem('cal_note_'+modalKey);closeModal();render();}
 
 // ── 跳轉 Modal ──
+const yearBox=document.getElementById('jump-year');
+yearBox.addEventListener('input',()=>yearBox.setCustomValidity(''));
+document.getElementById('jump-overlay').addEventListener('keydown',e=>{
+  if(e.isComposing)return;
+  if(e.key==='Escape')closeJumpModal();
+  if(e.key==='Enter' && e.target===yearBox){e.preventDefault();jumpToDate();}
+});
 function openJumpModal(){
+  yearBox.setCustomValidity('');
   document.getElementById('jump-year').value=vy;
   document.getElementById('jump-month').value=vm;
   document.getElementById('jump-overlay').classList.add('open');
 }
 function closeJumpModal(){document.getElementById('jump-overlay').classList.remove('open');}
 function jumpToDate(){
-  const y=parseInt(document.getElementById('jump-year').value);
+  const y=Number(yearBox.value);
+  if(!/^\d{4}$/.test(yearBox.value)||y<1900||y>2100){
+    yearBox.setCustomValidity('請輸入 1900 至 2100 的四位數年份');
+    yearBox.reportValidity();return;
+  }
   const m=parseInt(document.getElementById('jump-month').value);
   if(y>=1900&&y<=2100&&m>=1&&m<=12){
     vy=y;vm=m;closeJumpModal();selectedKey=null;
@@ -1063,42 +1089,43 @@ function importNotes(input){
   r.onload=e=>{
     try{
       const raw=JSON.parse(e.target.result);
-      let noteCount=0, gzCount=0, lmCount=0, solCount=0;
-
-      // 相容舊格式（只有備註的 JSON）和新格式
       const data=raw.version===1?raw:{notes:raw};
-
-      // 疊加備註
-      if(data.notes){
-        for(const[k,v] of Object.entries(data.notes)){
-          if(typeof v==='string'&&v.trim()){
-            localStorage.setItem('cal_note_'+k,v); noteCount++;
-          }
+      const writes=new Map();
+      let conflicts=0;
+      function entries(obj){
+        if(!obj||typeof obj!=='object'||Array.isArray(obj))throw Error('資料格式錯誤');
+        return Object.entries(obj);
+      }
+      for(const [k,v] of entries(data.notes??{})){
+        if(!/^\d{4}-\d{2}-\d{2}$/.test(k)||typeof v!=='string')throw Error('備註格式錯誤');
+        const key='cal_note_'+k,old=localStorage.getItem(key);
+        if(v.trim()&&v!==old){if(old!==null)conflicts++;writes.set(key,v);}
+      }
+      const gz=data.gz_tracked??[];
+      if(!Array.isArray(gz)||gz.some(x=>typeof x!=='string'||x.length!==2))throw Error('干支格式錯誤');
+      if(gz.length)writes.set('gz_tracked',JSON.stringify([...new Set([...gzTracked,...gz])]));
+      for(const [name,existing] of [['lm_reminds',lmReminds],['sol_reminds',solReminds]]){
+        const merged={...existing};
+        for(const [k,v] of entries(data[name]??{})){
+          const item=typeof v==='string'?{label:v,since:null}:v;
+          if(!/^(?:[1-9]|1[0-2])-(?:[1-9]|[12]\d|3[01])$/.test(k)||typeof item?.label!=='string'||(item.since!=null&&!Number.isInteger(item.since)))throw Error('提醒格式錯誤');
+          if(existing[k]&&JSON.stringify(existing[k])!==JSON.stringify(item))conflicts++;
+          merged[k]=item;
         }
+        if(Object.keys(data[name]??{}).length)writes.set(name,JSON.stringify(merged));
       }
-      // 疊加干支追蹤
-      if(Array.isArray(data.gz_tracked)){
-        data.gz_tracked.forEach(gz=>{ gzTracked.add(gz); gzCount++; });
-        saveGzTracked();
+      if(!writes.size)return alert('沒有可新增的資料');
+      if(conflicts&&!confirm('將覆蓋 '+conflicts+' 筆同日備註或提醒，繼續匯入？'))return;
+      const before=new Map([...writes.keys()].map(k=>[k,localStorage.getItem(k)]));
+      const done=[];
+      try{for(const [k,v] of writes){localStorage.setItem(k,v);done.push(k)}}
+      catch(err){
+        for(const k of done.reverse())before.get(k)===null?localStorage.removeItem(k):localStorage.setItem(k,before.get(k));
+        throw err;
       }
-      // 疊加農曆提醒
-      if(data.lm_reminds){
-        for(const[k,v] of Object.entries(data.lm_reminds)){
-          lmReminds[k]=typeof v==='string'?{label:v,since:null}:v; lmCount++;
-        }
-        saveLmReminds();
-      }
-      // 疊加國曆提醒
-      if(data.sol_reminds){
-        for(const[k,v] of Object.entries(data.sol_reminds)){
-          solReminds[k]=typeof v==='string'?{label:v,since:null}:v; solCount++;
-        }
-        saveSolReminds();
-      }
-
-      input.value='';closeIOModal();render();
-      alert(`匯入完成（疊加）\n備註：${noteCount} 筆\n干支追蹤：${gzCount} 筆\n農曆提醒：${lmCount} 筆\n國曆提醒：${solCount} 筆`);
-    }catch{ alert('檔案格式錯誤，請確認是否為本應用匯出的 JSON'); }
+      gzTracked=new Set(readData('gz_tracked',[]));lmReminds=loadLmReminds();solReminds=loadSolReminds();
+      closeIOModal();render();alert('匯入完成');
+    }catch(err){alert('匯入錯誤：'+err.message)}finally{input.value='';}
   };
   r.readAsText(file);
 }
@@ -1531,3 +1558,4 @@ render();
 <script src="ornaments.js"></script>
 </body>
 </html>
+<!-- Matrix v61 -->

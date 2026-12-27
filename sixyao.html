@@ -713,6 +713,7 @@ tbody tr.static td:nth-child(7),tbody tr.static td:nth-child(8){opacity:.46}
     const faces=Array.from(random,v=>(v%2===0?3:2));
     const value=faces.reduce((sum,v)=>sum+v,0);
     const labels={6:'老陰',7:'少陽',8:'少陰',9:'老陽'};
+    lockTime();
     coinResults[index]={faces,value,label:labels[value]};
     isThrowing=true;
     $('throwCoins').disabled=true;
@@ -821,6 +822,7 @@ tbody tr.static td:nth-child(7),tbody tr.static td:nth-child(8){opacity:.46}
         const date=new Date(data.createdAt);
         if(Number.isNaN(date.getTime()))throw new Error('資料檔中的起卦時間無效。');
         $('question').value=String(data.question||'').slice(0,120);
+        timeLocked=true;
         $('castTime').value=makeLocalDateValue(date);
         startChart(values.map(Number),{saveHistory:false,method:data.castMethod||'import',date:date});
         alert('資料匯入完成，已還原排盤。');
@@ -863,6 +865,17 @@ tbody tr.static td:nth-child(7),tbody tr.static td:nth-child(8){opacity:.46}
         '</div>';
     }).join('');
   }
+  let timeLocked=false;
+  function refreshCastTime(){
+    if(!timeLocked && !document.hidden && !window.frameElement?.hidden && document.activeElement!==$('castTime'))
+      $('castTime').value=makeLocalDateValue(new Date());
+  }
+  function lockTime(){refreshCastTime();timeLocked=true;}
+  $('castTime').addEventListener('input',()=>timeLocked=true);
+  $('manualPanel').addEventListener('change',lockTime);
+  window.addEventListener('matrix:activate',refreshCastTime);
+  document.addEventListener('visibilitychange',refreshCastTime);
+  setInterval(refreshCastTime,30000);
   function startChart(values,options={}){
     try{
       if(!Array.isArray(values)||values.length!==6||values.some(v=>![6,7,8,9].includes(v))) throw new Error('請先完成六爻輸入。');
@@ -886,6 +899,7 @@ tbody tr.static td:nth-child(7),tbody tr.static td:nth-child(8){opacity:.46}
     setSymbolReferenceInfoExpanded(true);
     $('symbolReference').querySelectorAll('.symbol-reference-button').forEach(item=>item.setAttribute('aria-pressed','false'));
     $('symbolInfo').innerHTML='<div class="symbol-info-empty">點擊排盤中的六神或六親標籤，下方將顯示其象意、五行定位與生剋關係。</div>';
+    timeLocked=false;
     $('question').value='';
     $('castTime').value=makeLocalDateValue(new Date());
     clearManual();resetCoins();setMode('coin');
@@ -970,6 +984,7 @@ tbody tr.static td:nth-child(7),tbody tr.static td:nth-child(8){opacity:.46}
     const record=readCastHistory().find(item=>item.id===openButton.dataset.historyOpen);
     if(!record) return;
     $('question').value=record.question||'';
+    timeLocked=true;
     $('castTime').value=makeLocalDateValue(new Date(record.date));
     startChart([...record.values],{saveHistory:false});
   });
@@ -986,3 +1001,5 @@ tbody tr.static td:nth-child(7),tbody tr.static td:nth-child(8){opacity:.46}
 </script>
 </body>
 </html>
+
+<!-- Matrix v61 -->

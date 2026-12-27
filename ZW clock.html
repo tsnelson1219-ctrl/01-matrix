@@ -194,6 +194,7 @@
         });
     }
 
+    let lastCalendarSecond;
     function update() {
         // 分頁保留在背景時停止繪製與曆法計算，返回時立即更新。
         if (document.hidden || (window.frameElement && window.frameElement.hidden)) return;
@@ -203,7 +204,8 @@
         const isMin = document.body.classList.contains('minimal-mode'), isPreview = (offsetDays !== 0);
         
         // 智能渲染：Diff-Check 差異化更新邏輯
-        if (typeof Lunar !== 'undefined') {
+        const stamp=Math.floor(displayDate.getTime()/1000);
+        if (typeof Lunar !== 'undefined' && stamp!==lastCalendarSecond) {
             try {
                 const sObj = Solar.fromDate(displayDate); const l = sObj.getLunar();
                 const colorMap = {'甲':'青','乙':'青','丙':'赤','丁':'赤','戊':'黃','己':'黃','庚':'白','辛':'白','壬':'黑','癸':'黑'};
@@ -225,6 +227,7 @@
                 const newLf = `${yA}年 ${l.getMonthInChinese()}月 ${l.getDayInChinese()}`;
                 const elLf = document.getElementById('lf');
                 if (elLf.innerText !== newLf) elLf.innerText = newLf;
+                lastCalendarSecond=stamp;
             } catch(e) {}
         }
         
@@ -257,9 +260,16 @@
         const sA = aIdx * 30 - 15, eA = aIdx * 30 + 15, pS1 = polarToCartesian(230, sA), pS2 = polarToCartesian(230, eA), pS3 = polarToCartesian(175, eA), pS4 = polarToCartesian(175, sA);
         document.getElementById('activeSector').setAttribute("d", `M ${pS4.x} ${pS4.y} L ${pS1.x} ${pS1.y} A 230 230 0 0 1 ${pS2.x} ${pS2.y} L ${pS3.x} ${pS3.y} A 175 175 0 0 0 ${pS4.x} ${pS4.y}`);
     }
-    init(); setInterval(update, 50); update();
-    window.addEventListener('matrix:activate', update);
-    document.addEventListener('visibilitychange', update);
+    init(); let matrixTimer;
+    function syncTimer(){
+      clearInterval(matrixTimer);
+      if(document.hidden || window.frameElement?.hidden) return;
+      update();
+      matrixTimer=setInterval(update,50);
+    }
+    for(const event of ['matrix:activate','matrix:deactivate','pageshow']) window.addEventListener(event,syncTimer);
+    document.addEventListener('visibilitychange',syncTimer);
+    syncTimer();
 
     // Pinch-to-zoom + pan for entire content
     (function() {
@@ -331,3 +341,4 @@
 <script src="ornaments.js"></script>
 </body>
 </html>
+<!-- Matrix v61 -->
