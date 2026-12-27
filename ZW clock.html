@@ -29,8 +29,9 @@
         .zhi-segment text { fill-opacity: .78; transition-property: opacity, fill-opacity; }
         body.light-theme .zhi-segment text { fill-opacity: .86; }
         body .zhi-segment.current-hour text { fill-opacity: 1; }
-        .hour-frame { fill:none;stroke-width:1.15;pointer-events:none;opacity:0;transition:opacity .24s ease }
-        body:not(.minimal-mode):not(.preview-mode) .current-hour .hour-frame { opacity:.58 }
+        .hour-echo { pointer-events:none;user-select:none;opacity:0;transition:opacity .24s ease }
+        body:not(.minimal-mode):not(.preview-mode) .current-hour .hour-echo { opacity:.19 }
+        body.light-theme:not(.minimal-mode):not(.preview-mode) .current-hour .hour-echo { opacity:.14 }
         .stagger-item { transition: opacity 0.2s ease-in-out; opacity: 1; }
         body.minimal-mode .stagger-item { opacity: 0; transition-delay: calc((11 - var(--i)) * var(--stagger)); }
         body:not(.minimal-mode) .stagger-item { transition-delay: calc(var(--i) * var(--stagger)); }
@@ -233,19 +234,17 @@
             line.setAttribute("x1", pG1.x); line.setAttribute("y1", pG1.y); line.setAttribute("x2", pG2.x); line.setAttribute("y2", pG2.y);
             line.setAttribute("stroke", "var(--grid)"); line.setAttribute("class", "stagger-item"); g.appendChild(line);
             const po = polarToCartesian(205, deg), pb = polarToCartesian(150, deg);
-            // Keep the frames inside their respective rings, including two-character organs.
-            function labelFrame(point,width,height,color){
-                const rect=document.createElementNS("http://www.w3.org/2000/svg","rect");
-                const attrs={x:point.x-width/2,y:point.y-height/2,width,height,rx:6,stroke:color,class:"hour-frame"};
-                for(const [key,value] of Object.entries(attrs))rect.setAttribute(key,value);
-                g.appendChild(rect);
-            }
-            labelFrame(pb,32,32,"var(--gold)");
-            labelFrame(po,item.o.length===1?26:38,22,"var(--green)");
             const tO = document.createElementNS("http://www.w3.org/2000/svg", "text");
             tO.setAttribute("x", po.x); tO.setAttribute("y", po.y); tO.setAttribute("fill", "var(--green)"); tO.setAttribute("font-size", "16"); tO.setAttribute("font-weight", "bold"); tO.setAttribute("text-anchor", "middle"); tO.setAttribute("dominant-baseline", "middle"); tO.setAttribute("class", "stagger-item"); tO.textContent = item.o; g.appendChild(tO);
             const tB = document.createElementNS("http://www.w3.org/2000/svg", "text");
             tB.setAttribute("x", pb.x); tB.setAttribute("y", pb.y); tB.setAttribute("fill", "var(--gold)"); tB.setAttribute("font-size", "23"); tB.setAttribute("font-weight", "bold"); tB.setAttribute("text-anchor", "middle"); tB.setAttribute("dominant-baseline", "middle"); tB.setAttribute("class", "stagger-item"); tB.textContent = item.b; g.appendChild(tB);
+            for (const label of [tO,tB]) {
+                const echo=label.cloneNode(true);
+                echo.setAttribute('class','hour-echo');
+                echo.setAttribute('aria-hidden','true');
+                echo.setAttribute('font-size',Number(label.getAttribute('font-size'))*1.24);
+                g.insertBefore(echo,label);
+            }
             hourSegments.push(g);
             face.appendChild(g);
         });
@@ -456,4 +455,4 @@
 <script src="ornaments.js"></script>
 </body>
 </html>
-<!-- Matrix v61.6 -->
+<!-- Matrix v61.7 -->
