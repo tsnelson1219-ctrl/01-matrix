@@ -27,6 +27,8 @@
 
         .node-group { transition: transform 0.8s cubic-bezier(0.4, 0, 0.2, 1); }
         .sector-part, .card-part { transition: opacity 0.5s ease, transform 0.8s ease; transform-origin: 350px 350px; }
+        #dmDisplay { fill:currentColor; }
+        body.dark-theme #dmDisplay { filter:drop-shadow(0 0 9px currentColor); }
         .dm-main, .bazi-group, .connect-line, .relation-label { transition: all 0.7s ease; }
 
         .sector-path, .inner-grid { fill: none; stroke: var(--gold); stroke-width: 1.2; }
@@ -252,7 +254,7 @@
                 bL1.style.opacity = '1';
             }
         }
-        dm.textContent = d.dg + d.dw; dm.style.fill = `var(--${WX_COLOR[d.dw]})`; extras.innerHTML = '';
+        dm.textContent = d.dg + d.dw; dm.style.color = `var(--${WX_COLOR[d.dw]})`; extras.innerHTML = '';
         const gridPos = [{x:460, y:240}, {x:630, y:350}, {x:350, y:480}, {x:130, y:350}, {x:350, y:100}];
         if(isGrid) {
             bG.setAttribute("transform", "translate(0, 190)"); 
@@ -362,3 +364,4 @@
 <script src="ornaments.js"></script>
 </body>
 </html>
+<!-- Matrix v61.10 -->

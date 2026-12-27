@@ -60,6 +60,7 @@
         svg { width: 100%; height: 100%; display: block; overflow: visible; }
         
         .center-display { position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); text-align: center; z-index: 10; width: 37.5%; height: 37.5%; display: flex; flex-direction: column; justify-content: center; align-items: center; pointer-events: none; }
+        body:not(.light-theme) #centerBranch { text-shadow:0 0 9px currentColor; }
         .big-branch { font-weight: bold; line-height: 1; transition: var(--trans); margin-bottom: clamp(5px, 2.5vmin, 20px); }
         .stems-container { display: flex; justify-content: center; transition: var(--trans); }
         .stem-group { display: flex; flex-direction: column; align-items: center; line-height: 1.2; }
@@ -424,3 +425,4 @@
 <script src="ornaments.js"></script>
 </body>
 </html>
+<!-- Matrix v61.10 -->
