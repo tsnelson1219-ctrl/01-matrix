@@ -30,8 +30,9 @@
         body.light-theme .zhi-segment text { fill-opacity: .86; }
         body .zhi-segment.current-hour text { fill-opacity: 1; }
         .hour-echo { pointer-events:none;user-select:none;opacity:0;transition:opacity .24s ease }
-        body:not(.minimal-mode):not(.preview-mode) .current-hour .hour-echo { opacity:.19 }
-        body.light-theme:not(.minimal-mode):not(.preview-mode) .current-hour .hour-echo { opacity:.14 }
+        body:not(.minimal-mode):not(.preview-mode) .current-hour .hour-echo { opacity:.36 }
+        body:not(.minimal-mode):not(.preview-mode) .current-hour text.stagger-item { paint-order:stroke fill;stroke:var(--bg);stroke-width:1.5;stroke-linejoin:round }
+        body.light-theme:not(.minimal-mode):not(.preview-mode) .current-hour .hour-echo { opacity:.29 }
         .stagger-item { transition: opacity 0.2s ease-in-out; opacity: 1; }
         body.minimal-mode .stagger-item { opacity: 0; transition-delay: calc((11 - var(--i)) * var(--stagger)); }
         body:not(.minimal-mode) .stagger-item { transition-delay: calc(var(--i) * var(--stagger)); }
@@ -242,7 +243,9 @@
                 const echo=label.cloneNode(true);
                 echo.setAttribute('class','hour-echo');
                 echo.setAttribute('aria-hidden','true');
-                echo.setAttribute('font-size',Number(label.getAttribute('font-size'))*1.24);
+                const point=label===tO?po:pb;
+                const scaleX=label===tO && item.o.length>1 ? 1.28 : 1.48;
+                echo.setAttribute('transform',`translate(${point.x} ${point.y}) scale(${scaleX} 1.48) translate(${-point.x} ${-point.y})`);
                 g.insertBefore(echo,label);
             }
             hourSegments.push(g);
@@ -455,4 +458,4 @@
 <script src="ornaments.js"></script>
 </body>
 </html>
-<!-- Matrix v61.7 -->
+<!-- Matrix v61.8 -->
