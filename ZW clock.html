@@ -26,6 +26,9 @@
             --center-glow: drop-shadow(0 0 15px rgba(139, 107, 61, 0.3));
         }
 
+        .zhi-segment text { fill-opacity: .78; transition-property: opacity, fill-opacity; }
+        body.light-theme .zhi-segment text { fill-opacity: .86; }
+        body .zhi-segment.current-hour text { fill-opacity: 1; }
         .stagger-item { transition: opacity 0.2s ease-in-out; opacity: 1; }
         body.minimal-mode .stagger-item { opacity: 0; transition-delay: calc((11 - var(--i)) * var(--stagger)); }
         body:not(.minimal-mode) .stagger-item { transition-delay: calc(var(--i) * var(--stagger)); }
@@ -195,6 +198,14 @@
     const CIRCUMFERENCE = 2 * Math.PI * 120;
     const polarToCartesian = (r, deg) => ({ x: 250 + (r * Math.cos((deg - 90) * Math.PI / 180.0)), y: 250 + (r * Math.sin((deg - 90) * Math.PI / 180.0)) });
 
+    const hourSegments = [];
+    let activeHour = -1;
+    function markHour(index) {
+        if (activeHour === index) return;
+        if (activeHour >= 0) hourSegments[activeHour].classList.remove('current-hour');
+        hourSegments[index].classList.add('current-hour');
+        activeHour = index;
+    }
     function init() {
         const face = document.getElementById('clockFace');
         document.getElementById('secondProgress').style.strokeDasharray = CIRCUMFERENCE;
@@ -224,6 +235,7 @@
             tO.setAttribute("x", po.x); tO.setAttribute("y", po.y); tO.setAttribute("fill", "var(--green)"); tO.setAttribute("font-size", "16"); tO.setAttribute("font-weight", "bold"); tO.setAttribute("text-anchor", "middle"); tO.setAttribute("dominant-baseline", "middle"); tO.setAttribute("class", "stagger-item"); tO.textContent = item.o; g.appendChild(tO);
             const tB = document.createElementNS("http://www.w3.org/2000/svg", "text");
             tB.setAttribute("x", pb.x); tB.setAttribute("y", pb.y); tB.setAttribute("fill", "var(--gold)"); tB.setAttribute("font-size", "23"); tB.setAttribute("font-weight", "bold"); tB.setAttribute("text-anchor", "middle"); tB.setAttribute("dominant-baseline", "middle"); tB.setAttribute("class", "stagger-item"); tB.textContent = item.b; g.appendChild(tB);
+            hourSegments.push(g);
             face.appendChild(g);
         });
     }
@@ -347,7 +359,8 @@
         document.getElementById('secondProgress').style.strokeDashoffset = CIRCUMFERENCE * (1 - (s + ms / 1000) / 60);
         document.getElementById('timeLink').style.strokeDashoffset = CIRCUMFERENCE * (1 - (m + s / 60) / 60);
         
-        let aIdx = Math.floor((h + 1) / 2) % 12;
+        const aIdx = Math.floor((h + 1) / 2) % 12;
+        markHour(aIdx);
         const sA = aIdx * 30 - 15, eA = aIdx * 30 + 15, pS1 = polarToCartesian(230, sA), pS2 = polarToCartesian(230, eA), pS3 = polarToCartesian(175, eA), pS4 = polarToCartesian(175, sA);
         document.getElementById('activeSector').setAttribute("d", `M ${pS4.x} ${pS4.y} L ${pS1.x} ${pS1.y} A 230 230 0 0 1 ${pS2.x} ${pS2.y} L ${pS3.x} ${pS3.y} A 175 175 0 0 0 ${pS4.x} ${pS4.y}`);
     }
@@ -432,4 +445,4 @@
 <script src="ornaments.js"></script>
 </body>
 </html>
-<!-- Matrix v61.4 -->
+<!-- Matrix v61.5 -->
