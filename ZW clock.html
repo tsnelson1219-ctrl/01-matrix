@@ -119,8 +119,8 @@
         <defs><radialGradient id="starGradient" cx="50%" cy="50%" r="50%"><stop offset="0%" stop-color="white" /><stop offset="35%" stop-color="white" /><stop offset="100%" stop-color="var(--gold)" /></radialGradient>
         <linearGradient id="beamLight" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="0" y2="-100">
             <stop stop-color="var(--red)" stop-opacity="0"/>
-            <stop offset=".16" stop-color="var(--red)" stop-opacity=".15"/>
-            <stop offset=".72" stop-color="var(--red)" stop-opacity=".39"/>
+            <stop offset=".16" stop-color="var(--red)" stop-opacity=".31"/>
+            <stop offset=".86" stop-color="var(--red)" stop-opacity=".35"/>
             <stop offset="1" stop-color="var(--red)" stop-opacity=".85"/>
         </linearGradient>
         <filter id="beamMist" x="-80%" y="-15%" width="260%" height="130%" color-interpolation-filters="sRGB">
@@ -131,12 +131,12 @@
         <circle cx="250" cy="250" r="120" fill="none" stroke="var(--grid)" stroke-width="1.2"/><circle id="hourOrbit" cx="250" cy="250" r="90" fill="none" stroke="var(--grid)" stroke-width="0.8"/>
         <g id="clockFace"></g>
         <g id="hourHandLine" fill="url(#beamLight)" transform="translate(250 250) scale(0)">
-            <path opacity=".44" filter="url(#beamMist)" d="M0 0 Q-2 -58 -8 -100 H8 Q2 -58 0 0Z"/>
-            <path d="M0 0 Q-1.1 -72 -4 -94 Q-5 -98 -6 -100 H6 Q5 -98 4 -94 Q1.1 -72 0 0Z"/>
+            <path opacity=".44" filter="url(#beamMist)" d="M-3 0 V-81 Q-3 -94 -8 -100 H8 Q3 -94 3 -81 V0Z"/>
+            <path d="M-2 0 V-86 C-2 -94 -3 -96 -6 -100 H6 C3 -96 2 -94 2 -86 V0Z"/>
         </g>
         <g id="minHandLine" fill="url(#beamLight)" transform="translate(250 250) scale(0)">
-            <path opacity=".44" filter="url(#beamMist)" d="M0 0 Q-2 -58 -8 -100 H8 Q2 -58 0 0Z"/>
-            <path d="M0 0 Q-1.1 -72 -4 -94 Q-5 -98 -6 -100 H6 Q5 -98 4 -94 Q1.1 -72 0 0Z"/>
+            <path opacity=".44" filter="url(#beamMist)" d="M-3 0 V-81 Q-3 -94 -8 -100 H8 Q3 -94 3 -81 V0Z"/>
+            <path d="M-2 0 V-86 C-2 -94 -3 -96 -6 -100 H6 C3 -96 2 -94 2 -86 V0Z"/>
         </g>
         <circle id="centerDot" cx="250" cy="250" r="14" />
         <circle id="timeLink" cx="250" cy="250" r="120" stroke="var(--red)" stroke-width="3.75" fill="none" transform="rotate(-90 250 250)" opacity="0.4"></circle>
@@ -461,4 +461,4 @@
 <script src="ornaments.js"></script>
 </body>
 </html>
-<!-- Matrix v61.11 -->
+<!-- Matrix v61.12 -->

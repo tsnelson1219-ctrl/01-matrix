@@ -1,9 +1,4 @@
 (() => {
-  function canReload(){
-    const editing=Array.from(document.querySelectorAll('iframe')).some(f=>
-      f.contentDocument?.querySelector('.modal-overlay.open,input:focus,textarea:focus,[contenteditable=true]:focus'));
-    return confirm((editing?'有開啟中的編輯介面。':'')+'重新載入會清除尚未儲存的輸入與起卦進度，繼續？');
-  }
   const updateStatus = document.getElementById('offline-update-status');
   const updateButton = document.getElementById('offline-update');
   const themeButton = document.querySelector('.theme-btn');
@@ -18,7 +13,6 @@
   }
   updateButton.addEventListener('click', () => {
     if (!registration?.waiting) return;
-    if(!canReload())return;
     updating = true;
     registration.waiting.postMessage({type: 'ACTIVATE_UPDATE'});
   });
@@ -48,4 +42,4 @@
     offerUpdate();
   }).catch(error => console.warn('離線快取未完成', error));
 })();
-// Matrix v61.1
+// Matrix v61.12

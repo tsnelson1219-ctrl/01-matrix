@@ -110,8 +110,8 @@
 
         /* iframe 填滿剩餘空間，底部留出手機導覽列安全區 */
         iframe[hidden] { display: none !important; }
-        .offline-status { flex-shrink: 0; text-align: center; font-size: 11px; line-height: 1.5; padding: 2px 8px; color: inherit; }
-        .offline-status button { margin-left: 6px; font: inherit; color: inherit; background: transparent; border: 1px solid currentColor; border-radius: 4px; padding: 0 6px; cursor: pointer; }
+        .offline-status { flex:none; }
+        .offline-status button { font-size:20px; width:32px; height:32px; padding:0; color:inherit; background:transparent; border:1px solid currentColor; border-radius:50%; cursor:pointer; }
         iframe { 
             flex: 1; width: 100%; border: none; background: #0f0e0c; 
             display: block;
@@ -140,11 +140,11 @@
         </div>
         
         <div class="nav-arrow" onclick="nextApp()">&#10095;</div>
+        <span class="offline-status" id="offline-update-status" hidden><button id="offline-update" aria-label="更新並重新載入">↻</button></span>
         <button class="theme-btn" onclick="toggleTheme()" aria-label="切換深淺色主題" aria-pressed="false">◑</button>
     </div>
 </div>
 
-<div class="offline-status" id="offline-update-status" role="status" hidden><span>新版已準備好</span><button id="offline-update">更新並重新載入</button></div>
 <iframe id="main-frame" src="ZW clock.html" title="子午流注"></iframe>
 <script src="offline.js" defer></script>
 
@@ -288,4 +288,4 @@
 </script>
 </body>
 </html>
-<!-- Matrix v61.6 -->
+<!-- Matrix v61.12 -->
