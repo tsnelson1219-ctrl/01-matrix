@@ -163,7 +163,8 @@ tbody tr.static td:nth-child(7),tbody tr.static td:nth-child(8){opacity:.46}
 .symbol-reference-info-wrap[hidden]{display:none!important}
 .symbol-reference-info-wrap .symbol-info{margin-top:0}
 .symbol-info-pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:13px}
-.symbol-info-pair .symbol-info{margin-top:0}
+.symbol-info-pair .symbol-info{margin-top:0;grid-column:1/-1}
+.symbol-info-pair:not(:has(.symbol-info:not([hidden]))){display:none}
 
 .symbol-reference-label{font-size:11px;color:var(--muted);font-weight:700;letter-spacing:1px;margin:0 0 7px;}
 .symbol-reference-grid{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px;}
@@ -270,40 +271,6 @@ tbody tr.static td:nth-child(7),tbody tr.static td:nth-child(8){opacity:.46}
     <h1>六爻排盤</h1>
   </section>
 
-  <section class="panel symbol-reference" id="symbolReference" aria-label="六神六親象意速查">
-    <div class="section-head">
-      <div class="section-title">六神・六親速查</div>
-
-    </div>
-    <div class="symbol-reference-group">
-      <div class="symbol-reference-label">六神</div>
-      <div class="symbol-reference-grid">
-        <button type="button" class="symbol-button symbol-reference-button" data-symbol-type="spirit" data-symbol-key="青龍" aria-pressed="false">青龍</button>
-        <button type="button" class="symbol-button symbol-reference-button" data-symbol-type="spirit" data-symbol-key="朱雀" aria-pressed="false">朱雀</button>
-        <button type="button" class="symbol-button symbol-reference-button" data-symbol-type="spirit" data-symbol-key="勾陳" aria-pressed="false">勾陳</button>
-        <button type="button" class="symbol-button symbol-reference-button" data-symbol-type="spirit" data-symbol-key="螣蛇" aria-pressed="false">螣蛇</button>
-        <button type="button" class="symbol-button symbol-reference-button" data-symbol-type="spirit" data-symbol-key="白虎" aria-pressed="false">白虎</button>
-        <button type="button" class="symbol-button symbol-reference-button" data-symbol-type="spirit" data-symbol-key="玄武" aria-pressed="false">玄武</button>
-      </div>
-      <section class="symbol-info" id="symbolSpiritInfo" aria-live="polite" hidden>
-        <div class="symbol-info-empty">點選六神，於此查看象意、五行定位與常見取象。</div>
-      </section>
-    </div>
-    <div class="symbol-reference-group">
-      <div class="symbol-reference-label">六親</div>
-      <div class="symbol-reference-grid">
-        <button type="button" class="symbol-button symbol-reference-button" data-symbol-type="kin" data-symbol-key="父母" aria-pressed="false">父母</button>
-        <button type="button" class="symbol-button symbol-reference-button" data-symbol-type="kin" data-symbol-key="兄弟" aria-pressed="false">兄弟</button>
-        <button type="button" class="symbol-button symbol-reference-button" data-symbol-type="kin" data-symbol-key="子孫" aria-pressed="false">子孫</button>
-        <button type="button" class="symbol-button symbol-reference-button" data-symbol-type="kin" data-symbol-key="妻財" aria-pressed="false">妻財</button>
-        <button type="button" class="symbol-button symbol-reference-button" data-symbol-type="kin" data-symbol-key="官鬼" aria-pressed="false">官鬼</button>
-      </div>
-      <section class="symbol-info" id="symbolKinInfo" aria-live="polite" hidden>
-        <div class="symbol-info-empty">點選六親，於此查看象意、定位與生剋關係。</div>
-      </section>
-    </div>
-  </section>
-
   <section class="result-placeholder" id="resultPlaceholder" aria-label="尚未排盤">
     <div class="placeholder-inner">
       <div class="placeholder-symbol">☯</div>
@@ -340,14 +307,11 @@ tbody tr.static td:nth-child(7),tbody tr.static td:nth-child(8){opacity:.46}
       <span><i class="legend-dot"></i> 世爻／應爻以標籤標示</span>
       <span><i class="legend-dot" style="background:var(--red)"></i> 動爻</span>
       <span>旬空、月破標記於納甲地支旁</span>
-      <span>點擊六神或六親標籤可查閱象意</span>
     </div>
     <div class="symbol-info-pair">
-      <section class="symbol-info" id="symbolSpiritResult" aria-live="polite">
-        <div class="symbol-info-empty">點擊排盤中的六神標籤，於此查看六神象意。</div>
+      <section class="symbol-info" id="symbolSpiritResult" hidden aria-live="polite">
       </section>
-      <section class="symbol-info" id="symbolKinResult" aria-live="polite">
-        <div class="symbol-info-empty">點擊排盤中的六親標籤，於此查看六親象意。</div>
+      <section class="symbol-info" id="symbolKinResult" hidden aria-live="polite">
       </section>
     </div>
     <div class="disclaimer">本版提供起卦與傳統裝卦資料，不含吉凶判斷、應期推論或 AI 解卦。排盤以京房八宮、京房納甲及本宮五行六親為基準；日柱採午夜 00:00 換日，月建依節氣月。</div>
@@ -405,6 +369,38 @@ tbody tr.static td:nth-child(7),tbody tr.static td:nth-child(8){opacity:.46}
         <p class="method-note">本頁固定採用上述排盤口徑，不提供流派切換。</p>
       </div>
     </details>
+  </section>
+
+  <section class="panel symbol-reference" id="symbolReference" aria-label="六神六親象意速查">
+    <div class="section-head">
+      <div class="section-title">六神・六親速查</div>
+
+    </div>
+    <div class="symbol-reference-group">
+      <div class="symbol-reference-label">六神</div>
+      <div class="symbol-reference-grid">
+        <button type="button" class="symbol-button symbol-reference-button" data-symbol-type="spirit" data-symbol-key="青龍" aria-pressed="false">青龍</button>
+        <button type="button" class="symbol-button symbol-reference-button" data-symbol-type="spirit" data-symbol-key="朱雀" aria-pressed="false">朱雀</button>
+        <button type="button" class="symbol-button symbol-reference-button" data-symbol-type="spirit" data-symbol-key="勾陳" aria-pressed="false">勾陳</button>
+        <button type="button" class="symbol-button symbol-reference-button" data-symbol-type="spirit" data-symbol-key="螣蛇" aria-pressed="false">螣蛇</button>
+        <button type="button" class="symbol-button symbol-reference-button" data-symbol-type="spirit" data-symbol-key="白虎" aria-pressed="false">白虎</button>
+        <button type="button" class="symbol-button symbol-reference-button" data-symbol-type="spirit" data-symbol-key="玄武" aria-pressed="false">玄武</button>
+      </div>
+      <section class="symbol-info" id="symbolSpiritInfo" aria-live="polite" hidden>
+      </section>
+    </div>
+    <div class="symbol-reference-group">
+      <div class="symbol-reference-label">六親</div>
+      <div class="symbol-reference-grid">
+        <button type="button" class="symbol-button symbol-reference-button" data-symbol-type="kin" data-symbol-key="父母" aria-pressed="false">父母</button>
+        <button type="button" class="symbol-button symbol-reference-button" data-symbol-type="kin" data-symbol-key="兄弟" aria-pressed="false">兄弟</button>
+        <button type="button" class="symbol-button symbol-reference-button" data-symbol-type="kin" data-symbol-key="子孫" aria-pressed="false">子孫</button>
+        <button type="button" class="symbol-button symbol-reference-button" data-symbol-type="kin" data-symbol-key="妻財" aria-pressed="false">妻財</button>
+        <button type="button" class="symbol-button symbol-reference-button" data-symbol-type="kin" data-symbol-key="官鬼" aria-pressed="false">官鬼</button>
+      </div>
+      <section class="symbol-info" id="symbolKinInfo" aria-live="polite" hidden>
+      </section>
+    </div>
   </section>
 
   <section class="panel cast-history" id="castHistoryPanel" aria-label="起卦記錄">
@@ -657,8 +653,7 @@ tbody tr.static td:nth-child(7),tbody tr.static td:nth-child(8){opacity:.46}
       </tr>`);
     }
     $('chartRows').innerHTML=rows.join('');
-    $('symbolSpiritResult').innerHTML='<div class="symbol-info-empty">點擊排盤中的六神標籤，於此查看六神象意。</div>';
-    $('symbolKinResult').innerHTML='<div class="symbol-info-empty">點擊排盤中的六親標籤，於此查看六親象意。</div>';
+    $('symbolSpiritResult').hidden=$('symbolKinResult').hidden=true;
     $('symbolReference').hidden=true;
     $('resultPlaceholder').hidden=true;
     $('resultPanel').hidden=false;
@@ -794,6 +789,13 @@ tbody tr.static td:nth-child(7),tbody tr.static td:nth-child(8){opacity:.46}
       headers.forEach(function(header,c){
         const x=xPositions[c],w=colWidths[c],value=row[c]||'—';
         svg+='<rect x="'+x+'" y="'+y+'" width="'+w+'" height="'+rowH+'" fill="'+(r%2?'#fbf7ed':'#fffdf8')+'" stroke="#d7cbb5"/>';
+        const cell=table.tBodies[0].rows[r].cells[c];
+        if(cell.querySelector('.yao-symbol')){
+          const mid=x+w/2;
+          svg+='<path stroke="#785522" stroke-width="5" d="M'+(mid-19)+' '+(y+17)+(cell.querySelector('.yin-line')?'h16m6 0h16':'h38')+'"/>';
+          if(row[c]) svg+=svgText(mid,y+42,value,14,'#332819','400');
+          return;
+        }
         svg+=svgText(x+w/2,y+32,value.length>13?value.slice(0,12)+'…':value,14,'#332819','400');
       });
     });
@@ -894,11 +896,8 @@ tbody tr.static td:nth-child(7),tbody tr.static td:nth-child(8){opacity:.46}
     $('resultPanel').hidden=true;
     $('symbolReference').hidden=false;
     $('resultPlaceholder').hidden=false;
-    $('symbolSpiritInfo').innerHTML='<div class="symbol-info-empty">點選六神，於此查看象意、五行定位與常見取象。</div>';
-    $('symbolKinInfo').innerHTML='<div class="symbol-info-empty">點選六親，於此查看象意、定位與生剋關係。</div>';
-    setSymbolReferenceInfoExpanded(true);
+    $('symbolSpiritInfo').hidden=$('symbolKinInfo').hidden=true;
     $('symbolReference').querySelectorAll('.symbol-reference-button').forEach(item=>item.setAttribute('aria-pressed','false'));
-    $('symbolInfo').innerHTML='<div class="symbol-info-empty">點擊排盤中的六神或六親標籤，下方將顯示其象意、五行定位與生剋關係。</div>';
     timeLocked=false;
     $('question').value='';
     $('castTime').value=makeLocalDateValue(new Date());
@@ -948,8 +947,12 @@ tbody tr.static td:nth-child(7),tbody tr.static td:nth-child(8){opacity:.46}
   $('chartRows').addEventListener('click',event=>{
     const button=event.target.closest('.symbol-button');
     if(!button) return;
+    const wasActive=button.getAttribute('aria-pressed')==='true';
+    $('symbolSpiritResult').hidden=$('symbolKinResult').hidden=true;
     $('chartRows').querySelectorAll('.symbol-button[aria-pressed="true"]').forEach(item=>item.setAttribute('aria-pressed','false'));
     button.setAttribute('aria-pressed','true');
+    if(wasActive){button.setAttribute('aria-pressed','false');return;}
+    $(button.dataset.symbolType==='spirit'?'symbolSpiritResult':'symbolKinResult').hidden=false;
     renderSymbolInfo(button.dataset.symbolType,button.dataset.symbolKey,button.dataset.symbolLine,button.dataset.symbolPartner,button.dataset.symbolType==='spirit'?'symbolSpiritResult':'symbolKinResult');
   });
   $('themeBtn').addEventListener('click',()=>setTheme(document.body.classList.contains('light')?'dark':'light'));
