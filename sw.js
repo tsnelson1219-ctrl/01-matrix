@@ -1,6 +1,6 @@
 // Change this version whenever a bundled file changes, so updates are atomic.
 const CACHE_PREFIX = 'matrix-offline:' + self.registration.scope + ':';
-const CACHE_NAME = CACHE_PREFIX + 'v64';
+const CACHE_NAME = CACHE_PREFIX + 'v65';
 const ASSETS = [
   'index.html', 'offline.js', 'ZW clock.html', 'cal.html', 'sixflow.html', '101010.html',
   '12 h.html', '12life.html', '9P.html', 'Matrix_九宮飛星_流年羅盤與宅盤_v2.html', 'lifeData.js', 'lunar.min.js',
@@ -15,6 +15,7 @@ self.addEventListener('install', event => {
     const cache=await caches.open(CACHE_NAME);
     for(const path of ['index.html','offline.js','ZW clock.html','cal.html','sixflow.html','sixyao.html','101010.html','12 h.html']){
       const asset=await cache.match(new URL(path,self.registration.scope));
+      if(path==='index.html' && asset && !(await asset.clone().text()).includes('有新版本 <strong>立即更新</strong>')) throw Error('更新提示尚未同步');
       if(path==='sixyao.html' && asset){
         const html=await asset.clone().text();
         const cast=html.indexOf('id="castingPanel"');

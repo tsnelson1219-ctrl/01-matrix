@@ -114,7 +114,10 @@
         /* iframe 填滿剩餘空間，底部留出手機導覽列安全區 */
         iframe[hidden] { display: none !important; }
         .offline-status { flex:none; }
-        .offline-status button { font-size:20px; width:32px; height:32px; padding:0; color:inherit; background:transparent; border:1px solid currentColor; border-radius:50%; cursor:pointer; }
+        .offline-status button { display:flex; align-items:center; justify-content:center; gap:16px; width:100%; min-height:46px; padding:6px; background:#ffda87; color:#291a06; border:0; cursor:pointer; font:600 15px/1.4 sans-serif; }
+        .offline-status strong { background:#312209; color:#fff5db; border-radius:6px; padding:5px 14px; }
+        .offline-status button:active { background:#edb954; }
+        .offline-status button:focus-visible { outline:3px solid #1661ac; outline-offset:-3px; }
         iframe { 
             flex: 1; width: 100%; border: none; background: #0f0e0c; 
             display: block;
@@ -146,11 +149,13 @@
         </div>
         
         <div class="nav-arrow" onclick="nextApp()">&#10095;</div>
-        <span class="offline-status" id="offline-update-status" hidden><button id="offline-update" aria-label="更新並重新載入">↻</button></span>
         <button class="theme-btn" onclick="toggleTheme()" aria-label="切換深淺色主題" aria-pressed="false">◑</button>
     </div>
 </div>
 
+<div class="offline-status" id="offline-update-status" hidden>
+    <button type="button" id="offline-update">有新版本 <strong>立即更新</strong></button>
+</div>
 <iframe id="main-frame" src="ZW clock.html" title="子午流注"></iframe>
 <script src="offline.js" defer></script>
 
