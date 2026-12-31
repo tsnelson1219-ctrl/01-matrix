@@ -1,6 +1,6 @@
 // Change this version whenever a bundled file changes, so updates are atomic.
 const CACHE_PREFIX = 'matrix-offline:' + self.registration.scope + ':';
-const CACHE_NAME = CACHE_PREFIX + 'v65';
+const CACHE_NAME = CACHE_PREFIX + 'v66';
 const ASSETS = [
   'index.html', 'offline.js', 'ZW clock.html', 'cal.html', 'sixflow.html', '101010.html',
   '12 h.html', '12life.html', '9P.html', 'Matrix_九宮飛星_流年羅盤與宅盤_v2.html', 'lifeData.js', 'lunar.min.js',
@@ -21,7 +21,7 @@ self.addEventListener('install', event => {
         const cast=html.indexOf('id="castingPanel"');
         if(cast<0 || html.indexOf('id="symbolReference"')<=cast) throw Error('六爻版面尚未更新');
       }
-      if(!asset || !(await asset.text()).includes(['101010.html','12 h.html'].includes(path)?'Matrix v61.10':path==='ZW clock.html'?'Matrix V63':path==='index.html'?'role="status" hidden>Matrix V63</span>':path==='offline.js'?'Matrix v61.12':path==='cal.html'?'Matrix v61.1':'Matrix v61'))throw Error('版本不一致：'+path);
+      if(!asset || !(await asset.text()).includes(['101010.html','12 h.html'].includes(path)?'Matrix v61.10':path==='ZW clock.html'?'Matrix V63':path==='index.html'?'role="status" hidden>Matrix V66</span>':path==='offline.js'?'Matrix v66':path==='cal.html'?'Matrix v61.1':'Matrix v61'))throw Error('版本不一致：'+path);
     }
   }));
 });

@@ -9,22 +9,25 @@
     themeButton.setAttribute('aria-description', '離線資源已備妥');
   }
   function offerUpdate() {
-    if (registration.waiting) updateStatus.hidden = false;
+    updateStatus.hidden = !registration.waiting;
   }
   updateButton.addEventListener('click', () => {
     if (!registration?.waiting) return;
     updating = true;
+    updateButton.textContent='正在更新…';
     registration.waiting.postMessage({type: 'ACTIVATE_UPDATE'});
   });
   if (!('serviceWorker' in navigator) || !window.isSecureContext) return;
   navigator.serviceWorker.addEventListener('controllerchange', () => {
     if (updating) location.reload();
+    else if (registration) offerUpdate();
   });
   // Cache quietly in the background. Only an available update needs a control.
   navigator.serviceWorker.register('sw.js', {updateViaCache: 'none'}).then(reg => {
     registration = reg;
     let lastCheck=Date.now();
     document.addEventListener('visibilitychange',()=>{
+      if(!document.hidden) offerUpdate();
       if(!document.hidden && Date.now()-lastCheck>3600000){
         lastCheck=Date.now();reg.update().catch(()=>{});
       }
@@ -42,4 +45,4 @@
     offerUpdate();
   }).catch(error => console.warn('離線快取未完成', error));
 })();
-// Matrix v61.12
+// Matrix v66

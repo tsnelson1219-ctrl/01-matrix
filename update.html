@@ -1,0 +1,35 @@
+<!doctype html><html lang="zh-Hant"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Matrix 更新</title>
+<style>body{background:#18150f;color:#ffda87;text-align:center;font:18px system-ui;margin:25vh 1rem}a{color:white}h1{font-size:22px}</style>
+<h1>Matrix</h1><p role="status">正在檢查更新…</p><a href="./update.html" hidden>重試更新</a>
+<script>
+(async()=>{
+ const status=document.querySelector('p');
+ try{
+  const reg=await navigator.serviceWorker.register('./sw.js',{updateViaCache:'none'});
+  if(!reg.installing) await reg.update();
+  const deadline=Date.now()+60000;
+  let sent;
+  while(Date.now()<deadline){
+   const worker=reg.waiting;
+   if(worker && !reg.installing && worker!==sent){
+    sent=worker;
+    worker.postMessage({type:'ACTIVATE_UPDATE'});
+   }
+   if(!reg.installing && !worker && reg.active?.state==='activated' && navigator.serviceWorker.controller===reg.active){
+    const res=await fetch('./index.html',{cache:'no-store'});
+    const version=(await res.text()).match(/hidden>Matrix V(\d+)<\/span>/);
+    if(!version || Number(version[1])<66) throw Error();
+    status.textContent='已更新至 Matrix V'+version[1];
+    setTimeout(()=>location.replace('./'),1400);
+    return;
+   }
+   status.textContent='正在更新離線資料…';
+   await new Promise(resolve=>setTimeout(resolve,250));
+  }
+  throw Error();
+ }catch{
+  status.textContent='更新未完成，請確認網路連線後重試。';
+  document.querySelector('a').hidden=false;
+ }
+})();
+</script></html>
