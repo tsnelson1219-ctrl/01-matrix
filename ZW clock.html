@@ -102,10 +102,10 @@
         body.minimal-mode:not(.preview-mode) #secondTrail {opacity:1}
         body.preview-mode #secondTrail {visibility:hidden}
         #redHourDot,#redMinDot {transition:filter .4s;pointer-events:none}
-        body.minimal-mode:not(.preview-mode) #redHourDot {filter:drop-shadow(0 0 4px var(--halo))}
+        body.minimal-mode:not(.preview-mode) #redHourDot {fill:var(--hour-dot);filter:drop-shadow(0 0 4px var(--hour-glow))}
         body.minimal-mode:not(.preview-mode) #redMinDot {filter:drop-shadow(0 0 3px var(--halo))}
-        body {--halo:rgba(255,63,56,.68)}
-        body.light-theme {--halo:rgba(173,42,28,.38)}
+        body {--hour-dot:#37C6B0;--hour-beam:#279D91;--hour-glow:rgba(85,230,206,.58);--halo:rgba(255,63,56,.68)}
+        body.light-theme {--hour-dot:#147F74;--hour-beam:#166F66;--hour-glow:rgba(39,157,145,.35);--halo:rgba(173,42,28,.38)}
         @media(prefers-reduced-motion:reduce){
             #sparkDust{display:none}
             #redHourDot,#redMinDot{transition:none}
@@ -124,6 +124,12 @@
             <stop offset=".86" stop-color="var(--red)" stop-opacity=".35"/>
             <stop offset="1" stop-color="var(--red)" stop-opacity=".85"/>
         </linearGradient>
+        <linearGradient id="hourBeamLight" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="0" y2="-100">
+            <stop stop-color="var(--hour-beam)" stop-opacity="0"/>
+            <stop offset=".16" stop-color="var(--hour-beam)" stop-opacity=".31"/>
+            <stop offset=".86" stop-color="var(--hour-beam)" stop-opacity=".35"/>
+            <stop offset="1" stop-color="var(--hour-dot)" stop-opacity=".85"/>
+        </linearGradient>
         <filter id="beamMist" x="-80%" y="-15%" width="260%" height="130%" color-interpolation-filters="sRGB">
             <feGaussianBlur stdDeviation="2.4"/>
         </filter>
@@ -131,7 +137,7 @@
         <g class="outer-ring"><circle cx="250" cy="250" r="230" fill="none" stroke="var(--grid)" stroke-width="1"/><circle cx="250" cy="250" r="175" fill="none" stroke="var(--grid)" stroke-width="1.5"/></g>
         <circle id="minuteOrbit" cx="250" cy="250" r="120" fill="none" stroke="var(--grid)" stroke-width="1.2"/><circle id="hourOrbit" cx="250" cy="250" r="90" fill="none" stroke="var(--grid)" stroke-width="0.8"/>
         <g id="clockFace"></g>
-        <g id="hourHandLine" fill="url(#beamLight)" transform="translate(250 250) scale(0)">
+        <g id="hourHandLine" fill="url(#hourBeamLight)" transform="translate(250 250) scale(0)">
             <path opacity=".44" filter="url(#beamMist)" d="M-3 0 V-81 Q-3 -94 -8 -100 H8 Q3 -94 3 -81 V0Z"/>
             <path d="M-2 0 V-86 C-2 -94 -3 -96 -6 -100 H6 C3 -96 2 -94 2 -86 V0Z"/>
         </g>
@@ -529,4 +535,4 @@
 <script src="ornaments.js"></script>
 </body>
 </html>
-<!-- Matrix V63 -->
+<!-- Matrix V68 -->
